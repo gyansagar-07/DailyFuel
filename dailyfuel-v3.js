@@ -166,7 +166,7 @@ function showProfilePicker(){
  if(profiles.length<2||!state.profile.onboarded)return;
  const old=$('dfProfilePicker');if(old)old.remove();
  const modal=document.createElement('div');modal.id='dfProfilePicker';modal.className='df-profile-picker';
- modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">DAILYFUEL · SELECT USER</div><h2>Who's using DailyFuel?</h2><p class="df-muted">Choose your own profile to keep records separate.</p>'+profiles.map(p=>'<button class="df-profile-choice" data-picker-id="'+esc(p.id)+'"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Current profile':'Personal local profile')+'</small></span></button>').join('')+'<button class="df-btn secondary" id="dfPickerContinue">Continue with current profile</button></div>';
+ modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">DAILYFUEL · SELECT USER</div><h2>Who is using DailyFuel?</h2><p class="df-muted">Choose your own profile to keep records separate.</p>'+profiles.map(p=>'<button class="df-profile-choice" data-picker-id="'+esc(p.id)+'"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Current profile':'Personal local profile')+'</small></span></button>').join('')+'<button class="df-btn secondary" id="dfPickerContinue">Continue with current profile</button></div>';
  document.body.appendChild(modal);
  modal.addEventListener('click',e=>{const b=e.target.closest('[data-picker-id]');if(b){const id=b.dataset.pickerId;if(id===currentId){modal.remove()}else switchProfile(id).then(()=>modal.remove())}});
  $('dfPickerContinue').onclick=()=>modal.remove();
