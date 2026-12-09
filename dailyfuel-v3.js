@@ -1,0 +1,217 @@
+/* DailyFuel v3 feature layer. Local-first; no fake cloud/AI/Health Connect integrations. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
+const KEY='dailyfuel-v3-profiles';
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pref=()=>state.preferences||(state.preferences={theme:'forest',language:'en',personality:'friendly',quietStart:'22:00',quietEnd:'07:00'});
+const pantry=()=>state.pantry||(state.pantry=[]);
+const words={
+ en:{home:'Home',food:'Food',scanner:'Scanner',kitchen:'Kitchen',more:'More'},
+ te:{home:'హోమ్',food:'ఆహారం',scanner:'స్కానర్',kitchen:'మామ్ మోడ్',more:'మరిన్ని'},
+ hi:{home:'होम',food:'भोजन',scanner:'स्कैनर',kitchen:'मॉम मोड',more:'और'}
+};
+const tr=k=>(words[pref().language]||words.en)[k]||words.en[k]||k;
+function ensure(){
+ state.v3WeightLogs=state.v3WeightLogs||[];state.sleepLogs=state.sleepLogs||[];state.foodHistory=state.foodHistory||[];
+ state.routineByDate=state.routineByDate||{};state.coachProfile=state.coachProfile||{};state.mealPlan=state.mealPlan||{};
+ state.shoppingList=state.shoppingList||[];state.preferences=state.preferences||{theme:'forest',language:'en',personality:'friendly',quietStart:'22:00',quietEnd:'07:00'};
+ state.pantry=state.pantry||[];state.v3Date=state.v3Date||day();
+}
+function profilesRead(){
+ let p=[];try{p=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+ if(!Array.isArray(p)||!p.length){p=[{id:'local-'+Date.now(),name:state.profile.nickname||state.profile.username||'My Profile',pinHash:'',data:clone(state)}];localStorage.setItem(KEY,JSON.stringify(p))}
+ return p;
+}
+let profiles=profilesRead(),currentId=localStorage.getItem(KEY+'-current')||profiles[0].id;
+let active=profiles.find(x=>x.id===currentId)||profiles[0];
+if(active.data)state=clone(active.data);
+ensure();
+const originalSave=save;
+function syncProfile(){const p=profiles.find(x=>x.id===currentId);if(!p)return;p.name=state.profile.nickname||state.profile.username||p.name;p.data=clone(state);try{localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId)}catch(e){}}
+function rollover(){
+ const now=day();if(state.v3Date&&state.v3Date!==now){
+  state.foodHistory.unshift({date:state.v3Date,logs:clone(state.logs||[]),water:state.water||0,waterLogs:clone(state.waterLogs||[])});
+  state.foodHistory=state.foodHistory.slice(0,400);state.logs=[];state.water=0;state.waterLogs=[];state.v3Date=now;originalSave();syncProfile();
+ }
+}
+save=function(){rollover();originalSave();syncProfile()};
+function refresh(){try{renderProfile();renderAlertsUI();fillSettings();renderFoodList();renderTray();render()}catch(e){console.warn(e)}}
+function addView(id,title,subtitle,html){
+ const s=document.createElement('section');s.id=id;s.className='view df-view';
+ s.innerHTML='<div class="df-hero"><div class="df-kicker">DAILYFUEL · '+esc(title.toUpperCase())+'</div><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></div>'+html;
+ document.querySelector('.app').insertBefore(s,document.querySelector('.tabs'));return s;
+}
+function inject(){
+ $('homeView').insertAdjacentHTML('afterbegin','<div class="df-panel"><div class="df-row"><div><div class="df-kicker">YOUR DAILY GUIDE</div><h2>AI Coach check-in</h2><div class="df-muted" id="dfCoachHomeText">Set up your goals to get a safe starting plan.</div></div><button class="df-btn" data-v3-go="coachView">Open Coach →</button></div><div class="df-grid-3"><div class="df-stat"><b id="dfHomeSteps">0</b><small>Steps today</small></div><div class="df-stat"><b id="dfHomeWater">0 L</b><small>Water today</small></div><div class="df-stat"><b id="dfHomeRoutine">—</b><small>Routine done</small></div></div></div>');
+ addView('scannerView','AI Food Scanner','Choose a meal photo, verify its details and confirm before logging.', 
+ '<div class="df-panel"><div class="df-grid"><button class="df-btn" id="dfTakePhoto">📷 Take a photo</button><button class="df-btn secondary" id="dfChoosePhoto">🖼 Choose from gallery</button></div><input id="dfCamera" type="file" accept="image/*" capture="environment" hidden><input id="dfGallery" type="file" accept="image/*" hidden><img id="dfPhotoPreview" class="df-photo" alt="Meal preview"><div class="df-warning">Automatic image recognition needs a connected vision service. This release uses the photo as a reference and requires you to confirm the food and portion; it will not invent a recognition result.</div></div>'+
+ '<div class="df-panel"><h2>Review food estimate</h2><div class="df-form-grid">'+
+ field('Food name','dfFoodName','text','e.g. Paneer bhurji')+field('Serving weight (g)','dfFoodGrams','number','150')+
+ '<label class="df-label">Meal<select class="df-field" id="dfFoodSlot"><option>Breakfast</option><option>Mid-Morning Snack</option><option>Lunch</option><option>Evening Snack</option><option>Dinner</option></select></label>'+
+ '<label class="df-label">Cooking method<select class="df-field" id="dfCookMethod"><option>Homemade</option><option>Boiled</option><option>Steamed</option><option>Grilled</option><option>Fried</option><option>Roasted</option></select></label>'+
+ field('Calories per 100 g','dfFoodKcal','number','180')+field('Added oil (g)','dfOil','number','0')+field('Protein per 100 g','dfFoodP','number','8')+field('Carbs per 100 g','dfFoodC','number','20')+field('Fat per 100 g','dfFoodF','number','6')+field('Fibre per 100 g','dfFoodFi','number','3')+
+ '</div><div class="df-grid-3"><div class="df-stat"><b id="dfEstKcal">270</b><small>Estimated kcal</small></div><div class="df-stat"><b id="dfEstP">12 g</b><small>Protein</small></div><div class="df-stat"><b id="dfEstC">30 g</b><small>Carbs</small></div></div><div class="df-muted" id="dfEstNote">Estimates depend on recipe, ingredients and portion.</div><div class="df-actions"><button class="df-btn secondary" id="dfFindFood">Match saved food</button><button class="df-btn" id="dfConfirmFood">Confirm & add to Food Tracker</button></div></div>');
+ addView('kitchenView','MOM MODE','Voice-friendly home cooking with a personal ingredient list.', 
+ '<div class="df-panel"><div class="df-row"><div><h2>My Home Ingredients</h2><div class="df-muted">This list belongs only to the selected profile.</div></div><span class="df-chip">Personal pantry</span></div><div class="df-row"><input class="df-field" id="dfIngredientInput" placeholder="Paneer, rice, onion, tomato…" style="flex:1"><button class="df-btn" id="dfAddIngredient">Add</button></div><div class="df-actions"><button class="df-btn secondary" id="dfVoiceIngredients">🎙 Speak ingredients</button><button class="df-btn ghost" id="dfClearPantry">Clear list</button></div><div id="dfPantryList" class="df-list"></div></div>'+
+ '<div class="df-panel"><div class="df-row"><div><h2>What can I cook?</h2><div class="df-muted">Suggestions are based on ingredients you've entered.</div></div><button class="df-btn secondary" id="dfSuggestMeals">Suggest meals</button></div><div id="dfRecipeSuggestions"></div></div>'+
+ '<div class="df-panel"><div class="df-kicker">HANDS-FREE COOKING</div><h2 id="dfRecipeTitle">Choose a recipe</h2><div class="df-muted" id="dfRecipeMeta">Exact quantities and cooking steps will appear here.</div><div class="df-step" id="dfRecipeStep">Choose a recipe to begin.</div><div class="df-actions"><button class="df-btn secondary" id="dfRepeatStep">↺ Repeat</button><button class="df-btn secondary" id="dfSpeakStep">🔊 Read aloud</button><button class="df-btn" id="dfNextStep">Next step →</button></div><div class="df-muted" id="dfRecipeCounter"></div><button class="df-btn ghost" id="dfPlanRecipe">Add to today's meal plan</button><p class="df-muted">A planned or cooked recipe is not automatically logged as eaten.</p></div>'+
+ '<div class="df-panel"><h2>Shopping suggestions</h2><div id="dfShoppingList" class="df-list"></div></div>');
+ addView('coachView','AI Fitness Coach','Personalized estimates with health-first safety checks.', 
+ '<div class="df-panel"><h2>Initial assessment</h2><div class="df-form-grid">'+
+ field('Age','dfAge','number','Years')+'<label class="df-label">Sex for metabolic estimate<select class="df-field" id="dfSex"><option value="">Choose</option><option value="male">Male</option><option value="female">Female</option><option value="unknown">Prefer not to say (range)</option></select></label>'+
+ field('Height (cm)','dfHeight','number','cm')+field('Current weight (kg)','dfWeight','number','kg')+field('Target weight (kg)','dfTarget','number','kg')+field('Desired timeline (weeks)','dfWeeks','number','24')+
+ '<label class="df-label">Activity level<select class="df-field" id="dfActivity"><option value="1.2">Mostly sitting</option><option value="1.375">Lightly active</option><option value="1.55">Moderately active</option><option value="1.725">Very active</option></select></label>'+
+ '<label class="df-label">Diet preference<select class="df-field" id="dfDiet"><option>Vegetarian</option><option>Eggetarian</option><option>Non-vegetarian</option></select></label></div><div class="df-actions"><button class="df-btn" id="dfCalculatePlan">Assess my goal</button></div><div id="dfCoachResult"></div></div>'+
+ '<div class="df-panel"><h2>How the coach decides</h2><div class="df-muted">The coach checks maintenance energy, requested rate, target BMI and estimated deficit. It does not diagnose conditions. Under-18 users or people with relevant medical circumstances should seek individualized clinical advice instead of an automated calorie prescription.</div></div>');
+ addView('progressView','Weight & Progress','Morning and evening weight records, shown separately.', 
+ '<div class="df-panel"><h2>Record weight</h2><div class="df-form-grid">'+field('Weight (kg)','dfWeightEntry','number','kg')+'<label class="df-label">Measurement time<select class="df-field" id="dfWeightTime"><option value="morning">Morning</option><option value="evening">Evening</option></select></label></div><button class="df-btn" id="dfSaveWeight">Save weight</button></div><div class="df-grid"><div class="df-stat"><b id="dfCurrentWeight">—</b><small>Latest weight</small></div><div class="df-stat"><b id="dfWeightChange">—</b><small>Change from first entry</small></div></div><div class="df-panel"><h2>Weight history</h2><div id="dfWeightHistory" class="df-list"></div><div class="df-muted">Daily fluctuations often reflect food, fluid, salt and digestion, not only body fat.</div></div>');
+ addView('historyView','Food History','Review meals and hydration from previous days.', '<div class="df-panel"><label class="df-label">Choose date<select class="df-field" id="dfHistoryDate"></select></label><div id="dfHistoryContent"></div></div>');
+ addView('sleepView','Sleep Tracking','Record sleep and wake-up times.', '<div class="df-panel"><h2>Log sleep</h2><div class="df-form-grid"><label class="df-label">Bedtime<input class="df-field" id="dfBedtime" type="time" value="23:00"></label><label class="df-label">Wake-up<input class="df-field" id="dfWakeTime" type="time" value="07:00"></label></div><button class="df-btn" id="dfSaveSleep">Save sleep entry</button></div><div class="df-panel"><h2>Sleep history</h2><div id="dfSleepHistory" class="df-list"></div></div>');
+ addView('routineView','Daily Routine','A simple checklist for meals, movement, hydration and rest.', '<div class="df-panel"><div class="df-row"><h2>Today's habits</h2><button class="df-btn secondary" id="dfResetRoutine">Reset checklist</button></div><div id="dfRoutineList" class="df-list"></div></div><div class="df-panel"><h2>Reminder preferences</h2><div class="df-form-grid"><label class="df-label">Quiet hours start<input class="df-field" id="dfQuietStart" type="time"></label><label class="df-label">Quiet hours end<input class="df-field" id="dfQuietEnd" type="time"></label></div><div class="df-muted">Browser reminders may not run while the app is closed. Reliable scheduled push notifications need a push service.</div><button class="df-btn" id="dfSaveQuiet">Save quiet hours</button></div>');
+ addView('moreView','More from DailyFuel','Your tools, reports and personal settings.', 
+ '<div class="df-grid">'+
+ moreCard('AI Fitness Coach','Targets and safety checks','coachView')+moreCard('Activity Tracker','Steps and live walking','activityView')+moreCard('Weight & Progress','Morning and evening weight','progressView')+moreCard('Daily Routine','Habits and reminders','routineView')+moreCard('Sleep Tracking','Sleep duration and history','sleepView')+moreCard('Food History','Previous days and meals','historyView')+moreCard('Settings','Profile, theme and language','settingsView')+'</div>'+
+ '<div class="df-panel"><h2>Local profiles</h2><div class="df-muted">Each profile has separate browser data. These are device-local profiles, not cloud accounts.</div><div id="dfProfiles"></div><div class="df-form-grid">'+field('New profile nickname','dfNewProfileName','text','Name')+field('Optional PIN (4–8 digits)','dfNewProfilePin','password','PIN')+'</div><button class="df-btn" id="dfAddProfile">＋ Add user</button></div>'+
+ '<div class="df-panel"><h2>Data & integrations</h2><div class="df-muted">Local records stay in this browser. Cloud accounts, cloud sync, hosted AI, automatic photo recognition and native Health Connect are not connected yet; they need configured services or an Android companion app.</div><div class="df-actions"><button class="df-btn secondary" id="dfExportCsv">Export food CSV</button><button class="df-btn secondary" id="dfPrintPdf">Print / Save PDF</button></div></div>');
+ $('settingsView').insertAdjacentHTML('beforeend','<div class="df-panel"><h2>Appearance, language & notifications</h2><div class="df-form-grid"><label class="df-label">Theme<select class="df-field" id="dfTheme"><option value="forest">Forest Green</option><option value="sage">Sage Light</option><option value="midnight">Midnight</option><option value="biscuit">Warm Biscuit</option></select></label><label class="df-label">App language<select class="df-field" id="dfLanguage"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></label><label class="df-label">Notification personality<select class="df-field" id="dfPersonality"><option value="friendly">Friendly</option><option value="funny">Funny / witty</option><option value="professional">Professional</option></select></label></div><button class="df-btn" id="dfSavePreferences">Save preferences</button></div>');
+}
+function field(label,id,type,placeholder){return '<label class="df-label">'+label+'<input class="df-field" id="'+id+'" type="'+type+'" placeholder="'+placeholder+'"></label>'}
+function moreCard(title,desc,view){return '<button class="df-panel" data-v3-go="'+view+'" style="text-align:left"><h2>'+title+'</h2><div class="df-muted">'+desc+'</div></button>'}
+function renderTheme(){
+ document.body.classList.remove('df-theme-forest','df-theme-sage','df-theme-midnight','df-theme-biscuit');
+ document.body.classList.add('df-theme-'+pref().theme);
+ if($('dfTheme'))$('dfTheme').value=pref().theme;if($('dfLanguage'))$('dfLanguage').value=pref().language;if($('dfPersonality'))$('dfPersonality').value=pref().personality;
+ document.documentElement.lang=pref().language;
+ document.querySelectorAll('.tabs [data-tab]').forEach(b=>{const k={homeView:'home',foodView:'food',scannerView:'scanner',kitchenView:'kitchen',moreView:'more'}[b.dataset.tab];const label=b.querySelector('[data-i18n]');if(k&&label)label.textContent=tr(k)});
+}
+function renderHome(){
+ if(!$('dfHomeSteps'))return;
+ $('dfHomeSteps').textContent=(state.phoneStepsByDate[todayKey()]||0).toLocaleString();$('dfHomeWater').textContent=((state.water||0)/1000).toFixed(1)+' L';
+ const a=state.routineByDate[day()]||[];$('dfHomeRoutine').textContent=a.length?Math.round(a.filter(x=>x.done).length/a.length*100)+'%':'—';
+ $('dfCoachHomeText').textContent=state.coachProfile.targetKg?'Goal: '+state.coachProfile.targetKg+' kg · Review your daily plan.':'Set up your profile and target in AI Fitness Coach.';
+}
+function addIngredients(text){
+ text.split(/[,;\n]|\band\b|\bplus\b/gi).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).forEach(x=>{if(!pantry().includes(x))pantry().push(x)});
+ save();renderPantry();renderRecipes();
+}
+const recipes=[
+ {name:'Paneer bhurji with rice',need:['paneer','onion','tomato'],optional:['rice','turmeric','chilli','cumin','coriander'],slot:'Lunch',steps:['Wash and chop onion and tomato.','Heat a measured teaspoon of oil.','Cook onion until soft, then add tomato and available spices.','Crumble paneer into the pan and cook for 3–4 minutes.','Serve with a measured portion of cooked rice and vegetables.']},
+ {name:'Egg bhurji',need:['egg','onion','tomato'],optional:['chilli','turmeric','cumin','coriander'],slot:'Breakfast',steps:['Chop onion and tomato.','Heat a small measured amount of oil.','Cook vegetables with available spices.','Add beaten eggs and stir until fully cooked.','Serve with rice or dosa and a vegetable side.']},
+ {name:'Dal and rice bowl',need:['dal','rice'],optional:['onion','tomato','turmeric','cumin','garlic'],slot:'Lunch',steps:['Rinse dal.','Pressure-cook with water and turmeric until soft.','Prepare a small tempering with measured oil and cumin if available.','Mix into dal and simmer briefly.','Serve with a measured portion of cooked rice.']},
+ {name:'Chicken and vegetable rice bowl',need:['chicken','rice'],optional:['onion','tomato','carrot','spices'],slot:'Dinner',steps:['Cut chicken into even pieces and prepare vegetables safely.','Cook onion and tomato with measured oil and spices.','Add chicken and cook thoroughly until no raw centre remains.','Add vegetables and cook until tender.','Serve with a measured portion of cooked rice.']},
+ {name:'Vegetable upma',need:['rava'],optional:['onion','carrot','peas','mustard','curry leaves'],slot:'Breakfast',steps:['Dry-roast rava lightly.','Cook onion and vegetables with a measured amount of oil.','Add water and bring to a boil.','Slowly stir in rava to avoid lumps.','Cover and cook on low heat until fluffy.']}
+];
+let activeRecipe=null,stepIndex=0;
+function renderPantry(){$('dfPantryList').innerHTML=pantry().length?pantry().map((x,i)=>'<div class="df-list-item"><span>'+esc(x)+'</span><button class="df-btn secondary" data-remove-pantry="'+i+'">Remove</button></div>').join(''):'<div class="df-muted">No ingredients yet. Try “paneer, rice, onion and tomato”.</div>'}
+function renderRecipes(){
+ const p=pantry().join(' ');
+ const sorted=recipes.map(r=>({r:r,match:r.need.filter(n=>p.includes(n)).length,missing:r.need.filter(n=>!p.includes(n))})).sort((a,b)=>b.match-a.match);
+ $('dfRecipeSuggestions').innerHTML=sorted.map(x=>'<div class="df-recipe"><div class="df-row"><h3>'+x.r.name+'</h3><span class="df-chip">'+x.match+'/'+x.r.need.length+' main ingredients</span></div><div class="df-muted">Missing: '+(x.missing.join(', ')||'none')+' · Optional: '+x.r.optional.join(', ')+'</div><button class="df-btn secondary" data-recipe="'+esc(x.r.name)+'">Open cooking steps</button></div>').join('');
+ const missing=[...new Set(sorted.flatMap(x=>x.missing))].slice(0,8);
+ $('dfShoppingList').innerHTML=missing.length?missing.map(x=>'<div class="df-list-item"><span>'+esc(x)+'</span><button class="df-btn secondary" data-shop="'+esc(x)+'">Add to shopping list</button></div>').join(''):'<div class="df-muted">Your listed ingredients cover the main ingredients in these recipes.</div>';
+}
+function openRecipe(name){activeRecipe=recipes.find(r=>r.name===name);stepIndex=0;if(!activeRecipe)return;$('dfRecipeTitle').textContent=activeRecipe.name;$('dfRecipeMeta').textContent='Suggested meal: '+activeRecipe.slot+'. Missing main ingredients: '+activeRecipe.need.filter(n=>!pantry().join(' ').includes(n)).join(', ');recipeStep()}
+function recipeStep(){if(!activeRecipe)return;$('dfRecipeStep').textContent=activeRecipe.steps[stepIndex];$('dfRecipeCounter').textContent='Step '+(stepIndex+1)+' of '+activeRecipe.steps.length}
+function speak(text){if(!('speechSynthesis'in window))return toast('Text-to-speech is not supported here');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang={en:'en-IN',te:'te-IN',hi:'hi-IN'}[pref().language]||'en-IN';speechSynthesis.speak(u)}
+function listen(cb){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Voice recognition is unavailable in this browser. Please type instead.');const r=new SR();r.lang={en:'en-IN',te:'te-IN',hi:'hi-IN'}[pref().language]||'en-IN';r.interimResults=false;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=()=>toast('Could not hear clearly. Try again or type.');r.start()}
+function assess(){
+ const age=+$('dfAge').value,sex=$('dfSex').value,h=+$('dfHeight').value,w=+$('dfWeight').value,t=+$('dfTarget').value,weeks=+$('dfWeeks').value,act=+$('dfActivity').value;
+ if(!age||!sex||h<120||w<25||t<25||t>=w||weeks<1)return toast('Enter valid age, sex, height, current weight, lower target and timeline.');
+ state.coachProfile={age:age,sex:sex,height:h,weight:w,targetKg:t,weeks:weeks,activity:act,diet:$('dfDiet').value};save();
+ const bmi=w/((h/100)**2),tbmi=t/((h/100)**2),loss=w-t,rate=loss/weeks,pct=rate/w*100,reqDef=loss*7700/(weeks*7);
+ const bmrM=10*w+6.25*h-5*age+5,bmrF=10*w+6.25*h-5*age-161,bmr=sex==='male'?bmrM:sex==='female'?bmrF:(bmrM+bmrF)/2,tdee=bmr*act,def=Math.min(500,tdee*.2),kcal=Math.round(tdee-def),safeWeeks=Math.ceil(loss/(w*.005));
+ const warnings=[];if(age<18)warnings.push('You are under 18. Do not use an automated weight-loss calorie target; seek individualized pediatric or clinical guidance.');
+ if(tbmi<18.5)warnings.push('Your requested target would put estimated BMI below 18.5. The coach will not recommend weight loss to that target.');
+ if(pct>1)warnings.push('Your requested pace is above 1% of current body weight per week and may be unsafe.');else if(pct>.5)warnings.push('Your requested pace is faster than the conservative planning rate of about 0.5% of current body weight per week.');
+ if(reqDef>750)warnings.push('Your requested timeline implies an estimated deficit above 750 kcal/day, which is aggressive.');
+ if(kcal<(sex==='female'?1200:1500))warnings.push('The conservative estimate is low enough to require individualized clinical review. No calorie prescription will be applied.');
+ const blocked=age<18||tbmi<18.5||kcal<(sex==='female'?1200:1500);
+ const result='<div class="df-panel"><div class="df-kicker">YOUR ESTIMATES</div><div class="df-grid-3"><div class="df-stat"><b>'+Math.round(bmi)+'</b><small>Current BMI estimate</small></div><div class="df-stat"><b>'+Math.round(tdee)+'</b><small>Maintenance kcal/day</small></div><div class="df-stat"><b>'+rate.toFixed(2)+'</b><small>Requested kg/week</small></div></div><p class="df-muted">'+(sex==='unknown'?'BMR estimate range: '+Math.round(bmrF)+'–'+Math.round(bmrM):'Estimated BMR: '+Math.round(bmr))+' kcal/day. Uses Mifflin–St Jeor and an activity multiplier; actual needs vary.</p><div class="'+(warnings.length?'df-warning':'df-success')+'"><b>'+(warnings.length?'Safety review needed':'Initial goal check')+'</b><ul>'+(warnings.length?warnings:['No basic red flag detected by this screening. This does not guarantee the plan is suitable for every person.']).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="df-grid"><div class="df-stat"><b>'+safeWeeks+' weeks</b><small>Conservative indicative timeline</small></div><div class="df-stat"><b>'+kcal+' kcal</b><small>Illustrative moderate-deficit estimate</small></div></div><p class="df-muted">The timeline uses about 0.5% of current weight per week as a conservative planning estimate, not a guarantee. Requested deficit estimate: '+Math.round(reqDef)+' kcal/day. Weight change is not linear.</p>'+
+ (blocked?'<div class="df-warning"><b>No automatic calorie target will be applied.</b> Seek individualized guidance before pursuing this target.</div>':'<div class="df-actions"><button class="df-btn" id="dfApplyCoachPlan">Apply conservative estimate</button><button class="df-btn secondary" id="dfUseSaferTimeline">Use suggested timeline</button></div>')+'</div>';
+ $('dfCoachResult').innerHTML=result;
+ if(!blocked){$('dfApplyCoachPlan').onclick=()=>{state.goal=kcal;state.proteinGoal=Math.round(t*1.4);state.fatGoal=Math.round(t*.8);state.carbsGoal=Math.max(0,Math.round((kcal-state.proteinGoal*4-state.fatGoal*9)/4));state.fiberGoal=Math.round(kcal/1000*14);save();fillSettings();render();toast('Estimate applied. Review it with a clinician if appropriate.')};$('dfUseSaferTimeline').onclick=()=>{$('dfWeeks').value=safeWeeks;toast('Suggested timeline entered. Reassess your goal.')}}
+ renderHome();
+}
+function renderWeight(){
+ const a=state.v3WeightLogs||[];$('dfWeightHistory').innerHTML=a.length?a.slice().reverse().slice(0,60).map(x=>'<div class="df-list-item"><span><b>'+x.kg+' kg</b><small>'+x.date+' · '+(x.period==='morning'?'Morning':'Evening')+'</small></span></div>').join(''):'<div class="df-muted">No weight entries yet.</div>';
+ $('dfCurrentWeight').textContent=a.length?a[a.length-1].kg+' kg':'—';$('dfWeightChange').textContent=a.length?(a[a.length-1].kg-a[0].kg).toFixed(1)+' kg':'—';
+}
+function saveWeight(){const kg=+$('dfWeightEntry').value,period=$('dfWeightTime').value;if(kg<25||kg>300)return toast('Enter a valid weight.');state.v3WeightLogs.push({kg:kg,period:period,date:day()});state.weights.push({kg:kg,date:todayKey()});state.body.weightKg=kg;save();renderWeight();render();toast('Weight saved')}
+function renderSleep(){$('dfSleepHistory').innerHTML=(state.sleepLogs||[]).slice().reverse().slice(0,30).map(x=>'<div class="df-list-item"><span><b>'+x.hours.toFixed(1)+' hours</b><small>'+x.date+' · '+x.bed+'–'+x.wake+'</small></span></div>').join('')||'<div class="df-muted">No sleep entries yet.</div>'}
+function saveSleep(){const bed=$('dfBedtime').value,wake=$('dfWakeTime').value;if(!bed||!wake)return toast('Enter bedtime and wake-up time.');const b=bed.split(':').map(Number),w=wake.split(':').map(Number);let m=w[0]*60+w[1]-(b[0]*60+b[1]);if(m<=0)m+=1440;state.sleepLogs.push({date:day(),bed:bed,wake:wake,hours:m/60});save();renderSleep();toast('Sleep entry saved')}
+const routineDefaults=[['Breakfast','Eat and log breakfast'],['Hydration','Drink water and record it'],['Lunch','Eat and log lunch'],['Walk','Complete a comfortable walk'],['Dinner','Eat and log dinner'],['Wind down','Prepare for sleep']];
+function routine(){if(!Array.isArray(state.routineByDate[day()]))state.routineByDate[day()]=routineDefaults.map(x=>({name:x[0],detail:x[1],done:false}));return state.routineByDate[day()]}
+function renderRoutine(){$('dfRoutineList').innerHTML=routine().map((x,i)=>'<label class="df-list-item"><span><b>'+x.name+'</b><small>'+x.detail+'</small></span><input type="checkbox" data-routine="'+i+'" '+(x.done?'checked':'')+'></label>').join('')}
+function renderHistory(){
+ const dates=[day(),...(state.foodHistory||[]).map(x=>x.date)];$('dfHistoryDate').innerHTML=[...new Set(dates)].map(d=>'<option value="'+d+'">'+d+'</option>').join('');historyDate($('dfHistoryDate').value)
+}
+function historyDate(d){const old=state.foodHistory.find(x=>x.date===d),logs=old?old.logs:(d===day()?state.logs:[]),water=old?old.water:(d===day()?state.water:0);$('dfHistoryContent').innerHTML='<div class="df-stat"><b>'+Math.round(logs.reduce((s,x)=>s+x.kcal*x.qty,0))+' kcal</b><small>Food logged · '+water+' ml water</small></div>'+(logs.length?logs.map(x=>'<div class="df-list-item"><span>'+esc(x.name)+'<small>'+esc(x.slot||'Meal')+' · '+esc(x.portion||'')+'</small></span><b>'+Math.round(x.kcal*x.qty)+' kcal</b></div>').join(''):'<div class="df-muted">No meal entries for this date.</div>')}
+function renderProfiles(){
+ const el=$('dfProfiles');if(!el)return;el.innerHTML=profiles.map(p=>'<div class="df-profile-choice"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Active profile':'Local profile')+'</small></span>'+(p.id===currentId?'<span class="df-chip">Active</span>':'<button class="df-btn secondary" data-switch-profile="'+esc(p.id)+'">Switch</button>')+'</div>').join('')
+}
+async function hashPin(pin){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function switchProfile(id){
+ const p=profiles.find(x=>x.id===id);if(!p||id===currentId)return;
+ if(p.pinHash){const pin=prompt('Enter profile PIN');if(pin===null)return;try{if(await hashPin(pin)!==p.pinHash)return toast('Incorrect PIN')}catch(e){return toast('PIN verification unavailable')}}
+ syncProfile();currentId=id;state=clone(p.data);ensure();localStorage.setItem(KEY+'-current',id);originalSave();tray=[];refresh();renderTheme();renderPantry();renderRecipes();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();showView('homeView');toast('Profile switched');
+}
+async function addProfile(){
+ const name=$('dfNewProfileName').value.trim(),pin=$('dfNewProfilePin').value.trim();if(!name)return toast('Enter a profile nickname');if(pin&&!/^\d{4,8}$/.test(pin))return toast('PIN must contain 4–8 digits');
+ const fresh=clone(base);fresh.profile={onboarded:true,username:name.toLowerCase().replace(/\s+/g,'.'),nickname:name,avatar:''};fresh.preferences={theme:pref().theme,language:pref().language,personality:'friendly',quietStart:'22:00',quietEnd:'07:00'};fresh.v3Date=day();fresh.pantry=[];fresh.v3WeightLogs=[];fresh.sleepLogs=[];fresh.foodHistory=[];fresh.routineByDate={};
+ profiles.push({id:'local-'+Date.now(),name:name,pinHash:pin?await hashPin(pin):'',data:fresh});localStorage.setItem(KEY,JSON.stringify(profiles));$('dfNewProfileName').value='';$('dfNewProfilePin').value='';await switchProfile(profiles[profiles.length-1].id);renderProfiles()
+}
+function exportCsv(){
+ const rows=[['date','meal','food','quantity','grams','calories','protein_g','carbs_g','fat_g','fibre_g']],all=[{date:state.v3Date||day(),logs:state.logs||[]},...(state.foodHistory||[])];
+ all.forEach(d=>(d.logs||[]).forEach(x=>rows.push([d.date,x.slot||'',x.name,x.qty,x.grams,Math.round(x.kcal*x.qty),+(x.p*x.qty).toFixed(1),+(x.c*x.qty).toFixed(1),+(x.f*x.qty).toFixed(1),+(x.fi*x.qty).toFixed(1)])));
+ triggerDownload('dailyfuel-food-history.csv',rows.map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')
+}
+function estimateFood(){
+ const g=+$('dfFoodGrams').value||0,f=g/100,oil=+$('dfOil').value||0;
+ $('dfEstKcal').textContent=Math.round((+$('dfFoodKcal').value||0)*f+oil*9);$('dfEstP').textContent=((+$('dfFoodP').value||0)*f).toFixed(1)+' g';$('dfEstC').textContent=((+$('dfFoodC').value||0)*f).toFixed(1)+' g';
+ $('dfEstNote').textContent=g+' g serving · '+oil+' g oil · '+$('dfCookMethod').value+'. Estimates depend on recipe and ingredients.'
+}
+function liveWalk(){
+ const box=document.createElement('div');box.className='df-panel';box.innerHTML='<div class="df-row"><div><div class="df-kicker">LIVE WALK SESSION</div><h2>Walk now</h2><div class="df-muted" id="dfWalkStatus">Ready. GPS is optional.</div></div><button class="df-btn" id="dfWalkStart">Start walk</button></div><div class="df-grid-3"><div class="df-stat"><b id="dfWalkTime">0:00</b><small>Duration</small></div><div class="df-stat"><b id="dfWalkDistance">0.00 km</b><small>GPS distance</small></div><div class="df-stat"><b id="dfWalkSteps">0</b><small>Estimated steps</small></div></div><div class="df-muted" id="dfWalkMapNote">Location is used only during this session and is not uploaded.</div><button class="df-btn secondary" id="dfWalkStop" disabled>Finish and save</button>';
+ $('activityView').insertBefore(box,$('activityView').firstChild);
+ let watch=null,start=0,last=null,metres=0,tick=null;
+ const distance=(a,b)=>{const R=6371000,rad=x=>x*Math.PI/180,dl=rad(b.latitude-a.latitude),dn=rad(b.longitude-a.longitude),v=Math.sin(dl/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(v))};
+ function update(){const s=Math.floor((Date.now()-start)/1000);$('dfWalkTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('dfWalkDistance').textContent=(metres/1000).toFixed(2)+' km';$('dfWalkSteps').textContent=Math.round(metres/1000*1300).toLocaleString()}
+ $('dfWalkStart').onclick=()=>{if(start)return;start=Date.now();last=null;metres=0;$('dfWalkStart').disabled=true;$('dfWalkStop').disabled=false;$('dfWalkStatus').textContent='Session active. Keep this page open for best results.';tick=setInterval(update,1000);if(navigator.geolocation)watch=navigator.geolocation.watchPosition(p=>{if(last){const d=distance(last,p.coords);if(d<80)metres+=d}$('dfWalkMapNote').textContent='GPS distance may drift indoors.';last=p.coords;update()},()=>$('dfWalkStatus').textContent='GPS unavailable. Timer continues; distance may be incomplete.',{enableHighAccuracy:true,maximumAge:2000,timeout:12000});else $('dfWalkStatus').textContent='GPS unsupported. Timer continues.'};
+ $('dfWalkStop').onclick=()=>{if(!start)return;const elapsed=Date.now()-start,mins=Math.max(1,Math.round(elapsed/60000)),km=metres/1000,steps=Math.round(km*1300),kg=Number(state.body.weightKg)||70;if(watch!==null)navigator.geolocation.clearWatch(watch);clearInterval(tick);state.activities.push({type:'Live Walk',mins:mins,steps:steps,date:todayKey(),distanceKm:+km.toFixed(2),calories:Math.round(km*kg*.5)});save();render();start=0;watch=null;$('dfWalkStart').disabled=false;$('dfWalkStop').disabled=true;$('dfWalkStatus').textContent='Saved. Steps are estimates derived from GPS distance.';toast('Walking session saved')};
+}
+function bind(){
+ document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-v3-go]');if(go){showView(go.dataset.v3Go);return}
+  const rm=e.target.closest('[data-remove-pantry]');if(rm){pantry().splice(+rm.dataset.removePantry,1);save();renderPantry();renderRecipes();return}
+  const recipe=e.target.closest('[data-recipe]');if(recipe){openRecipe(recipe.dataset.recipe);return}
+  const shop=e.target.closest('[data-shop]');if(shop){state.shoppingList.push(shop.dataset.shop);save();toast('Added to shopping list');return}
+  const sw=e.target.closest('[data-switch-profile]');if(sw)switchProfile(sw.dataset.switchProfile)
+ });
+ $('dfTakePhoto').onclick=()=>$('dfCamera').click();$('dfChoosePhoto').onclick=()=>$('dfGallery').click();
+ [$('dfCamera'),$('dfGallery')].forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(!f)return;$('dfPhotoPreview').src=URL.createObjectURL(f);$('dfPhotoPreview').style.display='block';toast('Photo loaded. Confirm the details below.')});
+ ['dfFoodName','dfFoodGrams','dfFoodKcal','dfFoodP','dfFoodC','dfFoodF','dfFoodFi','dfOil','dfCookMethod'].forEach(id=>$(id).addEventListener('input',estimateFood));
+ $('dfFindFood').onclick=()=>{const q=$('dfFoodName').value.toLowerCase(),f=foods.find(x=>x.name.toLowerCase()===q)||foods.find(x=>x.name.toLowerCase().includes(q));if(!f)return toast('No saved-food match. Enter nutrition values manually.');$('dfFoodName').value=f.name;$('dfFoodGrams').value=f.grams;$('dfFoodKcal').value=f.kcal/f.grams*100;$('dfFoodP').value=f.p/f.grams*100;$('dfFoodC').value=f.c/f.grams*100;$('dfFoodF').value=f.f/f.grams*100;$('dfFoodFi').value=f.fi/f.grams*100;estimateFood()};
+ $('dfConfirmFood').onclick=()=>{const name=$('dfFoodName').value.trim(),g=+$('dfFoodGrams').value;if(!name||g<=0)return toast('Enter food name and serving weight.');const f=g/100,oil=+$('dfOil').value;state.logs.push({name:name,portion:g+' g',grams:g,qty:1,kcal:(+$('dfFoodKcal').value)*f+oil*9,p:(+$('dfFoodP').value)*f,c:(+$('dfFoodC').value)*f,f:(+$('dfFoodF').value)*f+oil,fi:(+$('dfFoodFi').value)*f,diet:'custom',slot:$('dfFoodSlot').value,date:day()});save();render();toast('Confirmed and added to Food Tracker');showView('foodView')};
+ $('dfAddIngredient').onclick=()=>{addIngredients($('dfIngredientInput').value);$('dfIngredientInput').value=''};$('dfIngredientInput').onkeydown=e=>{if(e.key==='Enter')$('dfAddIngredient').click()};
+ $('dfVoiceIngredients').onclick=()=>listen(addIngredients);$('dfClearPantry').onclick=()=>{if(confirm('Clear this profile ingredient list?')){state.pantry=[];save();renderPantry();renderRecipes()}};
+ $('dfSuggestMeals').onclick=renderRecipes;$('dfRepeatStep').onclick=()=>activeRecipe&&speak(activeRecipe.steps[stepIndex]);$('dfSpeakStep').onclick=()=>activeRecipe&&speak(activeRecipe.steps[stepIndex]);
+ $('dfNextStep').onclick=()=>{if(!activeRecipe)return;if(stepIndex<activeRecipe.steps.length-1){stepIndex++;recipeStep()}else toast('Recipe steps complete. Confirm separately if you ate it.')};
+ $('dfPlanRecipe').onclick=()=>{if(!activeRecipe)return;state.mealPlan[day()]={name:activeRecipe.name,slot:activeRecipe.slot,createdAt:new Date().toISOString()};save();toast('Added to meal plan, not Food Tracker')};
+ $('dfCalculatePlan').onclick=assess;$('dfSaveWeight').onclick=saveWeight;$('dfSaveSleep').onclick=saveSleep;$('dfHistoryDate').onchange=e=>historyDate(e.target.value);
+ $('dfResetRoutine').onclick=()=>{delete state.routineByDate[day()];save();renderRoutine();renderHome()};
+ $('dfRoutineList').onchange=e=>{if(e.target.dataset.routine===undefined)return;routine()[+e.target.dataset.routine].done=e.target.checked;save();renderRoutine();renderHome()};
+ $('dfSaveQuiet').onclick=()=>{pref().quietStart=$('dfQuietStart').value;pref().quietEnd=$('dfQuietEnd').value;save();toast('Quiet hours saved')};
+ $('dfAddProfile').onclick=addProfile;$('dfExportCsv').onclick=exportCsv;$('dfPrintPdf').onclick=()=>window.print();
+ $('dfSavePreferences').onclick=()=>{pref().theme=$('dfTheme').value;pref().language=$('dfLanguage').value;pref().personality=$('dfPersonality').value;save();renderTheme();toast('Preferences saved')};
+}
+function renderAll(){
+ renderTheme();renderPantry();renderRecipes();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();renderHome();
+ $('dfQuietStart').value=pref().quietStart||'22:00';$('dfQuietEnd').value=pref().quietEnd||'07:00';
+ const c=state.coachProfile||{};[['dfAge','age'],['dfSex','sex'],['dfHeight','height'],['dfWeight','weight'],['dfTarget','targetKg'],['dfWeeks','weeks'],['dfActivity','activity']].forEach(x=>{if(c[x[1]]!==undefined)$(x[0]).value=c[x[1]]});
+}
+function splash(){if(sessionStorage.getItem('df-v3-splash'))return;sessionStorage.setItem('df-v3-splash','1');const x=document.createElement('div');x.className='df-splash';x.innerHTML='<div><div class="df-splash-mark">✦</div><div class="df-splash-name">DAILYFUEL</div></div>';document.body.appendChild(x);setTimeout(()=>x.remove(),1500)}
+inject();bind();liveWalk();renderAll();rollover();renderAll();splash();
+window.addEventListener('focus',()=>{rollover();renderAll()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();renderAll()}});setInterval(rollover,60000);
+})();
