@@ -160,7 +160,16 @@ async function switchProfile(id){
 async function addProfile(){
  const name=$('dfNewProfileName').value.trim(),pin=$('dfNewProfilePin').value.trim();if(!name)return toast('Enter a profile nickname');if(pin&&!/^\d{4,8}$/.test(pin))return toast('PIN must contain 4–8 digits');
  const fresh=clone(base);fresh.profile={onboarded:true,username:name.toLowerCase().replace(/\s+/g,'.'),nickname:name,avatar:''};fresh.preferences={theme:pref().theme,language:pref().language,personality:'friendly',quietStart:'22:00',quietEnd:'07:00'};fresh.v3Date=day();fresh.pantry=[];fresh.v3WeightLogs=[];fresh.sleepLogs=[];fresh.foodHistory=[];fresh.routineByDate={};
- profiles.push({id:'local-'+Date.now(),name:name,pinHash:pin?await hashPin(pin):'',data:fresh});localStorage.setItem(KEY,JSON.stringify(profiles));$('dfNewProfileName').value='';$('dfNewProfilePin').value='';await switchProfile(profiles[profiles.length-1].id);renderProfiles()
+ const created={id:'local-'+Date.now(),name:name,pinHash:pin?await hashPin(pin):'',data:fresh};profiles.push(created);syncProfile();currentId=created.id;state=clone(fresh);ensure();localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId);originalSave();$('dfNewProfileName').value='';$('dfNewProfilePin').value='';tray=[];refresh();renderAll();renderProfiles();showView('homeView');toast('New local profile created')
+}
+function showProfilePicker(){
+ if(profiles.length<2||!state.profile.onboarded)return;
+ const old=$('dfProfilePicker');if(old)old.remove();
+ const modal=document.createElement('div');modal.id='dfProfilePicker';modal.className='df-profile-picker';
+ modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">DAILYFUEL · SELECT USER</div><h2>Who's using DailyFuel?</h2><p class="df-muted">Choose your own profile to keep records separate.</p>'+profiles.map(p=>'<button class="df-profile-choice" data-picker-id="'+esc(p.id)+'"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Current profile':'Personal local profile')+'</small></span></button>').join('')+'<button class="df-btn secondary" id="dfPickerContinue">Continue with current profile</button></div>';
+ document.body.appendChild(modal);
+ modal.addEventListener('click',e=>{const b=e.target.closest('[data-picker-id]');if(b){const id=b.dataset.pickerId;if(id===currentId){modal.remove()}else switchProfile(id).then(()=>modal.remove())}});
+ $('dfPickerContinue').onclick=()=>modal.remove();
 }
 function exportCsv(){
  const rows=[['date','meal','food','quantity','grams','calories','protein_g','carbs_g','fat_g','fibre_g']],all=[{date:state.v3Date||day(),logs:state.logs||[]},...(state.foodHistory||[])];
@@ -212,6 +221,6 @@ function renderAll(){
  const c=state.coachProfile||{};[['dfAge','age'],['dfSex','sex'],['dfHeight','height'],['dfWeight','weight'],['dfTarget','targetKg'],['dfWeeks','weeks'],['dfActivity','activity']].forEach(x=>{if(c[x[1]]!==undefined)$(x[0]).value=c[x[1]]});
 }
 function splash(){if(sessionStorage.getItem('df-v3-splash'))return;sessionStorage.setItem('df-v3-splash','1');const x=document.createElement('div');x.className='df-splash';x.innerHTML='<div><div class="df-splash-mark">✦</div><div class="df-splash-name">DAILYFUEL</div></div>';document.body.appendChild(x);setTimeout(()=>x.remove(),1500)}
-inject();bind();liveWalk();renderAll();rollover();renderAll();splash();
+inject();bind();liveWalk();renderAll();rollover();renderAll();splash();setTimeout(showProfilePicker,1800);$('modalProfileForm')?.addEventListener('submit',()=>setTimeout(showProfilePicker,350));
 window.addEventListener('focus',()=>{rollover();renderAll()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();renderAll()}});setInterval(rollover,60000);
 })();
