@@ -1991,7 +1991,7 @@ $('#exportBtn').onclick=()=>{
   triggerDownload('dailyfuel-backup.json',JSON.stringify(state,null,2),'application/json');
 };
 $('#clearBtn').onclick=()=>{
-  if(confirm('Delete all DailyFuel data saved in this browser?')){localStorage.removeItem('dailyfuel-v16');location.reload();}
+  if(confirm('Delete all DailyFuel data and local profiles saved in this browser?')){localStorage.removeItem('dailyfuel-v16');localStorage.removeItem('dailyfuel-v3-profiles');localStorage.removeItem('dailyfuel-v3-profiles-current');location.reload();}
 };
 
 function showView(id){
