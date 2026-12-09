@@ -800,11 +800,11 @@ button{cursor:pointer}
 
       <div class="app-card-grid">
         <div class="app-box">
-          <h3>📲 Install / Download Web App</h3>
+          <h3>📲 Install / Download DailyFuel</h3>
           <p id="installDesc">Add DailyFuel directly to your phone's home screen with one tap—no extra files needed—or download a single-file offline copy.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="primary" id="installPwaBtn">📲 Install Web App</button>
-            <button type="button" class="secondary" id="downloadAppBtn">⬇ Download Offline App</button>
+            <button type="button" class="secondary" id="downloadAppBtn">⬇ Download HTML Backup</button>
           </div>
           <div class="muted" style="margin-top:8px;font-size:10px">On Android Chrome: tap <b>Install Web App</b> (or browser menu <b>⋮ → Install app / Add to Home screen</b>). On iPhone Safari: tap <b>Share → Add to Home Screen</b>.</div>
         </div>
@@ -1921,7 +1921,7 @@ async function triggerInstall(){
   }else{
     showView('settingsView');
     setTimeout(()=>$('#updateSectionCard').scrollIntoView({behavior:'smooth'}),120);
-    toast('Follow the GitHub Pages / PWABuilder steps below to install or build an Android APK');
+    toast('To install: open this HTTPS page in Chrome, tap ⋮, then choose Install app or Add to Home screen.');
   }
 }
 $('#topInstallBtn').onclick=triggerInstall;
@@ -1939,7 +1939,7 @@ function triggerDownload(filename,content,mime){
 $('#downloadAppBtn').onclick=()=>{
   const fullHtml='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
   triggerDownload('index.html',fullHtml,'text/html;charset=utf-8');
-  toast('Downloaded index.html!');
+  toast('Downloaded the DailyFuel HTML copy. For app installation, use Install Web App on this hosted page.');
 };
 
 
