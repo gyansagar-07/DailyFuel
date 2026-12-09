@@ -58,3 +58,10 @@ body.df-theme-midnight .df-warning{background:#3b2d1b;color:#f3d5a8}
 body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 @media(max-width:640px){.df-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.df-form-grid{grid-template-columns:1fr 1fr}.df-panel{padding:13px}.df-hero{padding:17px}}
 @media(max-width:380px){.df-form-grid,.df-grid{grid-template-columns:1fr}.df-grid-3{grid-template-columns:1fr 1fr}}
+
+.df-profile-picker{position:fixed;inset:0;z-index:9998;background:rgba(5,18,14,.78);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}
+.df-profile-picker-card{width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.df-profile-picker-card h2{margin:5px 0;font-size:24px}
+.df-profile-picker-card .df-profile-choice{width:100%;text-align:left;color:var(--ink);cursor:pointer}
+.df-profile-picker-card .df-profile-choice:hover{border-color:var(--accent2)}
+@media print{.tabs,.top,.df-actions,.df-btn,.df-splash{display:none!important}.df-panel{break-inside:avoid;box-shadow:none}}
