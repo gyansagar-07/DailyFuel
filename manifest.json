@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "DailyFuel — Daily Nutrition Companion",
+  "short_name": "DailyFuel",
+  "description": "Personal calorie, macro, hydration and walking companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4ece1",
+  "theme_color": "#6b442a",
+  "icons": [
+    {
+      "src": "./icons/dailyfuel.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
