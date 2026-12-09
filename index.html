@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b442a">\n<link rel="manifest" href="./manifest.json">\n<link rel="icon" href="./icons/dailyfuel.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="./icons/dailyfuel.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DailyFuel">
+<title>DailyFuel — Your daily nutrition companion</title>
+<style>
+:root{
+  --bg:#f4ece1;
+  --surface:#fffcf7;
+  --surface2:#f8f1e7;
+  --ink:#2c1e16;
+  --muted:#7d6b5d;
+  --accent:#6b442a;
+  --accent2:#b87a4b;
+  --pale:#efe2d2;
+  --line:#e5d8c8;
+  --green:#5a7d56;
+  --shadow:0 10px 28px rgba(44,30,22,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1040px;margin:auto;padding:0 18px 104px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px;letter-spacing:-.05em}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--accent);color:#fffcf7;font-size:16px}
+.date{font-size:12px;color:var(--muted);font-weight:600}
+
+/* User Profile Pill in Header */
+.profile-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 11px 4px 5px;box-shadow:0 3px 10px rgba(44,30,22,.05)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--pale);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-pill-text{text-align:left;line-height:1.15}
+.profile-pill-text b{display:block;font-size:11px;color:var(--ink)}
+.profile-pill-text small{display:block;font-size:9px;color:var(--muted)}
+
+/* Onboarding Profile Modal */
+.modal-backdrop{position:fixed;inset:0;z-index:80;background:rgba(44,30,22,.48);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px}
+.modal-backdrop.open{display:grid}
+.modal-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 20px 50px rgba(44,30,22,.22)}
+.avatar-picker{display:flex;align-items:center;gap:14px;margin:14px 0;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.avatar-lg{width:64px;height:64px;border-radius:50%;background:var(--pale);color:var(--accent);display:grid;place-items:center;font-size:24px;font-weight:800;overflow:hidden;flex:none;border:2px solid var(--accent2)}
+.avatar-lg img{width:100%;height:100%;object-fit:cover}
+
+/* GitHub Update Banner on Dashboard */
+.update-banner{display:none;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#6b442a,#8c5836);color:#fffcf7;border-radius:16px;padding:12px 16px;margin:6px 0 12px;box-shadow:0 10px 24px rgba(107,68,42,.24);cursor:pointer;animation:pulseIn .3s ease}
+.update-banner.show{display:flex}
+.update-banner b{font-size:13px;display:block}
+.update-banner small{font-size:11px;opacity:.9}
+.update-banner span.cta{background:#fffcf7;color:var(--accent);font-size:11px;font-weight:800;padding:7px 12px;border-radius:10px;white-space:nowrap}
+@keyframes pulseIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Interactive Conversational Notification Toast / Banter Card */
+.chat-ping{position:fixed;top:14px;left:50%;transform:translate(-50%,-130%);z-index:90;width:min(460px,calc(100vw - 24px));background:var(--ink);color:#fffcf7;border:1px solid var(--accent2);border-radius:18px;padding:13px 15px;box-shadow:0 16px 40px rgba(44,30,22,.32);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.chat-ping.show{transform:translate(-50%,0)}
+.chat-ping-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.chat-ping-tag{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e3b386}
+.chat-ping-close{border:0;background:none;color:#c9b8a8;font-size:15px;padding:0 4px}
+.chat-ping b{display:block;font-size:13px;line-height:1.35}
+.chat-ping small{display:block;font-size:11px;color:#dfd2c5;margin-top:3px;line-height:1.35}
+.chat-ping-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chat-ping-actions button{border:0;border-radius:9px;padding:6px 11px;font-size:11px;font-weight:750}
+.chat-ping-actions .act-primary{background:var(--accent2);color:#fffcf7}
+.chat-ping-actions .act-ghost{background:rgba(255,252,247,.12);color:#fffcf7}
+
+/* Daily Opening Inspirational Quote Card */
+.quote-banner{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:18px;padding:13px 16px;margin:6px 0 14px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quote-banner blockquote{margin:0;font-family:Georgia,serif;font-style:italic;font-size:14px;color:var(--ink);line-height:1.4}
+.quote-banner cite{display:block;font-style:normal;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-top:4px}
+
+.welcome{padding:8px 0 12px}
+.eyebrow{font-size:10px;letter-spacing:.15em;font-weight:800;color:var(--accent2);text-transform:uppercase}
+.welcome h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-.05em;margin:6px 0}
+.welcome h1 span{color:var(--accent);font-family:Georgia,serif;font-weight:500}
+.welcome p{margin:0;color:var(--muted);font-size:13px}
+
+.dashboard{display:grid;grid-template-columns:minmax(250px,.92fr) 1.35fr;gap:14px;align-items:stretch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.calorie-card{display:flex;flex-direction:column;justify-content:space-between}
+.card-title{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center}
+.calorie-content{display:flex;align-items:center;gap:16px;margin:14px 0}
+.ring{width:142px;height:142px;flex:none;border-radius:50%;background:conic-gradient(var(--accent) var(--progress,0%),#eadfce 0);display:grid;place-items:center;position:relative}
+.ring:before{content:"";position:absolute;inset:12px;background:var(--surface);border-radius:50%}
+.ring-inner{z-index:1;text-align:center}
+.ring-inner strong{display:block;font-size:30px;letter-spacing:-.05em}
+.ring-inner span{font-size:10px;color:var(--muted)}
+.ring-pen{position:absolute;bottom:2px;right:2px;z-index:2;width:32px;height:32px;border-radius:50%;border:2px solid var(--surface);background:var(--accent);color:#fffcf7;display:grid;place-items:center;font-size:13px;box-shadow:0 4px 10px rgba(44,30,22,.22);transition:.15s}
+.ring-pen:hover{transform:scale(1.08)}
+.calorie-info small{display:block;color:var(--muted);font-size:11px}
+.calorie-info strong{font-size:24px;letter-spacing:-.04em}
+
+.pen-popover{background:var(--surface2);border:1px solid var(--accent2);border-radius:14px;padding:10px 12px;margin-top:6px;display:none}
+.pen-popover.open{display:block}
+.pen-row{display:flex;gap:6px;margin-top:6px}
+.pen-row input{flex:1;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}
+
+.macros{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.macro-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.macro-head b{font-size:12px}
+.macro-head span{font-size:11px;color:var(--muted);white-space:nowrap}
+.bar{height:9px;background:#eadfce;border-radius:20px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;border-radius:20px;transition:width .4s ease}
+.protein i{background:#7d5a44}
+.carbs i{background:#c98a55}
+.fat i{background:#a67c68}
+.fibre i{background:#5a7d56}
+.macro-foot{font-size:10px;color:var(--muted);margin-top:4px}
+
+.quick-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.primary,.secondary,.chip{border:0;border-radius:13px;padding:10px 14px;font-size:12px;font-weight:750;transition:.15s}
+.primary{background:var(--accent);color:#fffcf7;box-shadow:0 6px 14px rgba(107,68,42,.18)}
+.secondary{background:var(--pale);color:var(--accent)}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:99px;font-size:11px}
+.chip.active{background:var(--accent);color:#fffcf7;border-color:var(--accent)}
+
+.section{margin-top:24px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px;gap:10px}
+.section-head h2{font-size:21px;letter-spacing:-.04em;margin:3px 0}
+.section-head p,.muted{font-size:11px;color:var(--muted);margin:0}
+
+/* Full-Day Challenge Card */
+.challenge-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--accent2);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.challenge-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Unified 5-Period Meal Timeline WITH Integrated Suggested Meals */
+.timeline{display:grid;gap:13px}
+.slot-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow);transition:.15s}
+.slot-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.slot-title{display:flex;align-items:center;gap:13px}
+.slot-ico{width:46px;height:46px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:22px;flex:none}
+.slot-title h3{margin:0;font-size:16px;letter-spacing:-.02em}
+.slot-duration{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 9px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--accent)}
+.slot-budget{display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+.slot-bar{height:6px;background:#eadfce;border-radius:99px;overflow:hidden;margin-top:12px}
+.slot-bar i{display:block;height:100%;width:0;background:var(--accent2);border-radius:99px;transition:width .35s ease}
+
+.slot-suggestion{margin-top:12px;padding:11px 13px;border-radius:14px;background:var(--surface2);border:1px dashed var(--accent2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.slot-sug-info{min-width:0;flex:1}
+.slot-sug-info small{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--accent2);text-transform:uppercase}
+.slot-sug-info b{font-size:13px;color:var(--ink)}
+.slot-sug-info span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.slot-sug-btns{display:flex;gap:6px;flex:none}
+.slot-sug-btns button{padding:7px 11px;font-size:11px}
+
+.slot-items{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.slot-item{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}
+.slot-item small{color:var(--muted);font-size:11px;margin-left:6px}
+.qty-step{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px 4px}
+.qty-step button{border:0;background:none;color:var(--accent);font-weight:800;width:22px;height:22px;border-radius:5px;padding:0}
+.qty-step button:hover{background:var(--pale)}
+.qty-step span{font-size:11px;font-weight:750;min-width:26px;text-align:center}
+
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.field{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;outline:none;color:var(--ink)}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,68,42,.12)}
+
+/* Tray & Search */
+.tray{background:var(--surface2);border:1px dashed var(--accent2);border-radius:15px;padding:12px;margin-bottom:12px}
+.tray-list{display:grid;gap:6px;margin:8px 0}
+.tray-item{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:7px 10px;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tray-item-info{min-width:0}
+.tray-item-info b{display:block;font-size:12px}
+.tray-item-info small{color:var(--muted);font-size:10px}
+.tray-controls{display:flex;align-items:center;gap:6px;flex:none}
+.tray-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4}
+.search-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;font-weight:750;color:var(--accent);margin-bottom:8px}
+.search-drawer{display:none}
+.search-drawer.open{display:block}
+.search-results{margin-top:8px;display:grid;gap:4px;max-height:300px;overflow:auto}
+.food-result,.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.food-result{background:none;border:0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.food-result:hover{background:var(--surface2);border-radius:8px}
+.food-result small,.entry small{display:block;color:var(--muted);font-size:10px}
+.food-result b,.entry b{font-size:12px}
+.tag{display:inline-block;font-size:9px;padding:1px 6px;border-radius:6px;background:var(--pale);color:var(--accent);margin-left:5px;font-weight:700}
+.remove{border:0;background:#f2e3d9;color:#9a523c;border-radius:8px;width:24px;height:24px;font-weight:700;padding:0}
+
+.advisor{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;font-size:11px}
+.advisor b{color:var(--accent)}
+
+/* Upgraded Water Tracker */
+.waterbox{display:flex;align-items:center;gap:14px}
+.waterbox strong{font-size:23px}
+.water-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.water-presets button{padding:8px 6px;font-size:11px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font-weight:750;text-align:center}
+.water-presets button:hover{background:var(--pale)}
+.water-presets button small{display:block;font-size:9px;color:var(--muted);font-weight:600}
+.water-custom{display:flex;gap:6px;margin-top:8px}
+.water-custom input{padding:7px 10px;font-size:12px}
+.water-log-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.water-pill{font-size:10px;background:#e4eff2;color:#2e5563;padding:3px 8px;border-radius:99px;font-weight:700}
+
+/* Smart Alerts & Calendar / Alarm Linker */
+.alert-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-top:14px}
+.alert-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.alert-item{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.alert-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.alert-item b{font-size:13px}
+.alert-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.alert-controls input[type="time"]{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#fff;font-size:12px;font-weight:700}
+
+/* Body Metrics, BMI & Weight-Loss Roadmap Planner */
+.planner-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.bmi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.metric-box{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center}
+.metric-box b{display:block;font-size:17px;color:var(--accent);letter-spacing:-.03em}
+.metric-box small{display:block;font-size:10px;color:var(--muted)}
+.metric-badge{display:inline-block;margin-top:3px;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--pale);color:var(--accent)}
+.roadmap-result{background:var(--surface2);border:1px solid var(--accent2);border-radius:16px;padding:14px;margin-top:12px}
+.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.road-pill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.road-pill b{display:block;font-size:16px;color:var(--accent)}
+.road-pill small{font-size:10px;color:var(--muted)}
+
+/* Phone Sensor & Step Sync Box */
+.sensor-box{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.sensor-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sensor-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.stat-pill{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 10px;text-align:center}
+.stat-pill b{display:block;font-size:15px;color:var(--accent)}
+.stat-pill small{font-size:10px;color:var(--muted)}
+.sensor-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+.activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.activity-grid label,.settings-grid label{font-size:10px;font-weight:750;color:var(--muted)}
+.activity-grid input,.activity-grid select,.settings-grid input{display:block;margin-top:5px}
+.mini-list{margin-top:12px}
+.mini{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
+
+.chart-wrap{margin-top:10px;background:var(--surface2);border-radius:14px;padding:12px}
+.chart-wrap svg{width:100%;height:105px;display:block}
+
+.tabs{position:fixed;z-index:20;bottom:0;left:0;right:0;background:rgba(255,252,247,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(14px,calc((100vw - 620px)/2)) calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:6px}
+.tab{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:750;min-width:62px;padding:4px}
+.tab .ico{font-size:17px;padding:3px 13px;border-radius:10px}
+.tab.active{color:var(--accent)}
+.tab.active .ico{background:var(--pale)}
+.view{display:none}
+.view.active{display:block}
+
+.settings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.settings-grid input{width:100%}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:10px;background:#fff}
+.day b{display:block;font-size:12px}
+.day.marked{background:var(--pale);border-color:var(--accent2);color:var(--accent)}
+.notice{padding:12px 14px;background:#efe4d6;border-radius:13px;color:#6e533c;font-size:10px;margin-top:14px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;transition:.2s;background:var(--ink);color:#fffcf7;border-radius:12px;padding:10px 15px;font-size:11px;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{font-size:11px;color:var(--muted);padding:8px 0}
+
+.app-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.app-box{background:var(--surface2);border:1px solid var(--line);border-radius:15px;padding:14px}
+.app-box.highlight{border-color:var(--accent);background:#f3e6d6}
+.app-box h3{margin:0 0 4px;font-size:14px}
+.app-box p{margin:0 0 10px;font-size:11px;color:var(--muted)}
+.apk-steps{margin:8px 0 0;padding-left:16px;font-size:11px;color:var(--ink);line-height:1.5}
+.apk-steps li{margin-bottom:4px}
+
+@media(max-width:740px){
+  .app{padding:0 14px 104px}
+  .dashboard,.two,.app-card-grid,.alert-grid{grid-template-columns:1fr}
+  .bmi-strip{grid-template-columns:1fr 1fr}
+  .roadmap-grid{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr 1fr}
+  .card{padding:16px;border-radius:18px}
+  .slot-card{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- INTERACTIVE CONVERSATIONAL NOTIFICATION BANTER CARD -->
+<div class="chat-ping" id="chatPing" role="alert">
+  <div class="chat-ping-top">
+    <span class="chat-ping-tag" id="pingTag">DAILYFUEL · CHECK-IN</span>
+    <button type="button" class="chat-ping-close" id="closePing" aria-label="Dismiss">×</button>
+  </div>
+  <b id="pingTitle">Idli called—it misses the sambar.</b>
+  <small id="pingBody">You haven't logged breakfast yet. Ready to start the day strong?</small>
+  <div class="chat-ping-actions" id="pingActions"></div>
+</div>
+
+<!-- FIRST-OPEN PROFILE SETUP MODAL -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-card">
+    <div class="eyebrow">WELCOME TO DAILYFUEL</div>
+    <h2 style="margin:6px 0 4px;font-size:24px;letter-spacing:-.04em">Set up your profile</h2>
+    <p class="muted">No email or password needed. Add a photo, username, and nickname—saved locally on your device.</p>
+
+    <div class="avatar-picker">
+      <div class="avatar-lg" id="modalAvatarPreview">✳</div>
+      <div>
+        <button type="button" class="secondary" id="modalPickPhoto" style="padding:8px 12px;font-size:11px">📷 Add Profile Photo</button>
+        <input type="file" id="modalPhotoInput" accept="image/*" style="display:none">
+        <div class="muted" style="margin-top:5px">Optional · Stored locally in your browser</div>
+      </div>
+    </div>
+
+    <form id="modalProfileForm" style="display:grid;gap:10px">
+      <label style="font-size:11px;font-weight:750;color:var(--muted)">Username
+        <input id="modalUsername" class="field" placeholder="Enter a username" required style="margin-top:4px">
+      </label>
+      <label style="font-size:11px;font-weight:750;color:var(--muted)">Nickname (how DailyFuel greets you)
+        <input id="modalNickname" class="field" placeholder="Enter your nickname" style="margin-top:4px">
+      </label>
+      <button type="submit" class="primary" style="margin-top:4px;padding:12px">Start Tracking →</button>
+    </form>
+  </div>
+</div>
+
+<main class="app">
+  <header class="top">
+    <div class="brand"><span class="mark">✳</span>dailyfuel</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="date" id="todayDate"></div>
+      <button type="button" class="profile-pill" id="headerProfileBtn" data-go="settingsView" title="Edit profile, photo & settings">
+        <span class="avatar" id="headerAvatar">✳</span>
+        <span class="profile-pill-text">
+          <b id="headerNickname">Set Profile</b>
+          <small id="headerUsername">@dailyfuel</small>
+        </span>
+      </button>
+      <button type="button" class="secondary" id="topInstallBtn" style="padding:6px 10px;font-size:11px" title="Install Web App or Build APK">📲</button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD GITHUB UPDATE NOTIFICATION BANNER -->
+  <div class="update-banner" id="updateBanner" role="button" tabindex="0">
+    <div>
+      <b id="bannerTitle">✨ New Update Available on GitHub!</b>
+      <small id="bannerSub">Tap here to open Settings and update to the newest version of DailyFuel.</small>
+    </div>
+    <span class="cta">Update Now →</span>
+  </div>
+
+  <!-- HOME VIEW -->
+  <section id="homeView" class="view active">
+    <div class="welcome">
+      <div class="eyebrow" id="welcomeEyebrow">YOUR DAILY NUTRITION COMPANION</div>
+      <h1 id="welcomeHeading">Make today <span>count.</span></h1>
+      <p>Auto-scaled meal portions calibrated to your calorie target—customize suggested dishes or log what you have.</p>
+    </div>
+
+    <!-- DAILY OPENING INSPIRATIONAL QUOTE -->
+    <div class="quote-banner">
+      <div>
+        <blockquote id="dailyQuoteText">“Begin your day with what you eat—every plate is a vote for the energy you carry.”</blockquote>
+        <cite id="dailyQuoteAuthor">DailyFuel Morning Thought · Tap ↻ for another</cite>
+      </div>
+      <button type="button" class="secondary" id="nextQuoteBtn" style="padding:7px 10px;font-size:12px;flex:none" title="New inspirational quote">↻</button>
+    </div>
+
+    <div class="dashboard">
+      <div class="card calorie-card">
+        <div>
+          <div class="card-title">
+            <span>CALORIES · TODAY</span>
+            <span class="muted" id="challengeBadge">1,500 kcal Mode</span>
+          </div>
+          <div class="calorie-content">
+            <div class="ring" id="calRing">
+              <div class="ring-inner"><strong id="calEaten">0</strong><span>kcal eaten</span></div>
+              <button type="button" class="ring-pen" id="penToggle" title="Edit calorie target & auto-scale macros & portions">✎</button>
+            </div>
+            <div class="calorie-info">
+              <small>REMAINING</small>
+              <strong id="calRemain">1,500</strong>
+              <small>of <span id="calTargetText">1,500</span> kcal target</small>
+              <div class="muted" style="margin-top:8px">Tap ✎ to auto-scale macros &amp; meal portions</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pen-popover" id="penPopover">
+          <div style="font-size:11px;font-weight:750;color:var(--accent)">Daily Calorie Target (auto-scales macros &amp; meal portions)</div>
+          <div class="pen-row">
+            <input type="number" id="penInput" min="800" max="5000" step="50" value="1500">
+            <button type="button" class="primary" id="penSave" style="padding:7px 12px">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">YOUR NUTRIENTS (AUTO-PROPORTIONED)</div>
+        <div class="macros">
+          <div class="macro protein">
+            <div class="macro-head"><b>Protein</b><span><strong id="pVal">0</strong> / <span id="pGoal">120</span> g</span></div>
+            <div class="bar"><i id="pBar"></i></div>
+            <div class="macro-foot">32% · Muscle repair &amp; fullness</div>
+          </div>
+          <div class="macro carbs">
+            <div class="macro-head"><b>Carbs</b><span><strong id="cVal">0</strong> / <span id="cGoal">165</span> g</span></div>
+            <div class="bar"><i id="cBar"></i></div>
+            <div class="macro-foot">44% · Everyday energy</div>
+          </div>
+          <div class="macro fat">
+            <div class="macro-head"><b>Fat</b><span><strong id="fVal">0</strong> / <span id="fGoal">40</span> g</span></div>
+            <div class="bar"><i id="fBar"></i></div>
+            <div class="macro-foot">24% · Essential functions</div>
+          </div>
+          <div class="macro fibre">
+            <div class="macro-head"><b>Fiber</b><span><strong id="fiVal">0</strong> / <span id="fiGoal">30</span> g</span></div>
+            <div class="bar"><i id="fiBar"></i></div>
+            <div class="macro-foot">20g / 1,000 kcal · Gut health</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALORIE CHALLENGE BAR -->
+    <div class="section">
+      <div class="challenge-bar">
+        <div>
+          <div class="eyebrow">DAILY CHALLENGE &amp; PERSONALIZED TARGET</div>
+          <div style="font-size:13px;font-weight:750;margin-top:2px" id="autoSummaryText">Calibrated for 1,500 kcal across all 5 meal periods</div>
+        </div>
+        <div class="challenge-pills">
+          <button type="button" class="chip active" data-challenge="1500">1,500 kcal</button>
+          <button type="button" class="chip" data-challenge="2000">2,000 kcal</button>
+          <button type="button" class="secondary" data-go="activityView" style="padding:9px 13px">⚖ Weight &amp; BMI Goal</button>
+          <button type="button" class="primary" data-go="foodView" style="padding:9px 14px">🥗 Build My Own</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNIFIED 5-PERIOD DAILY MEAL TIMELINE + INTEGRATED SUGGESTED MEAL PLAN -->
+    <div class="section" style="margin-top:16px">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">DAILY MEAL TIMELINE &amp; SUGGESTED PLAN</div>
+          <h2>Today's 5 meal periods</h2>
+        </div>
+        <p>Each slot includes a calorie-scaled suggestion · Tap <b>Log +</b>, <b>Customize</b>, or <b>＋ Add Meal</b></p>
+      </div>
+      <div class="timeline" id="mealTimeline"></div>
+    </div>
+
+    <!-- HYDRATION & MOVEMENT -->
+    <div class="section two">
+      <div class="card">
+        <div class="section-head">
+          <div><div class="eyebrow">HYDRATION TRACKER</div><h2>Water &amp; fluids</h2></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="secondary" id="editWaterGoalBtn" style="padding:5px 9px;font-size:10px" title="Edit daily water target">✎ Goal</button>
+            <span style="font-size:21px">💧</span>
+          </div>
+        </div>
+        <div class="waterbox">
+          <div>
+            <strong id="waterText">0.00 L</strong>
+            <div class="muted">of <span id="waterGoalText">2.5</span> L (<span id="waterPct">0</span>%)</div>
+          </div>
+          <div style="flex:1">
+            <div class="bar" style="height:11px"><i id="waterBar" style="background:#6c99a8"></i></div>
+            <div class="muted" id="waterGlasses" style="margin-top:5px">0 glasses · 2,500 ml left</div>
+          </div>
+        </div>
+
+        <div class="water-presets" id="waterPresets">
+          <button type="button" data-water="150">+150 ml<small>Small cup</small></button>
+          <button type="button" data-water="250">+250 ml<small>1 Glass</small></button>
+          <button type="button" data-water="500">+500 ml<small>Bottle</small></button>
+          <button type="button" data-water="1000">+1,000 ml<small>1L Flask</small></button>
+        </div>
+
+        <div class="water-custom">
+          <input type="number" id="customWaterInput" class="field" min="50" max="3000" step="50" placeholder="Custom ml">
+          <button type="button" class="primary" id="addCustomWater" style="padding:8px 12px;white-space:nowrap">＋ Add</button>
+          <button type="button" class="secondary" id="undoWater" style="padding:8px 10px" title="Undo last water entry">↩ Undo</button>
+          <button type="button" class="secondary" id="resetWater" style="padding:8px 10px">Reset</button>
+        </div>
+        <div class="water-log-pills" id="waterHistoryPills"></div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">TODAY'S MOVEMENT · DEVICE SYNCED</div>
+        <h2 style="margin:4px 0">Phone Walking Tracker</h2>
+        <p class="muted" id="homePhoneStepSummary">0 steps saved from phone today · Auto-persists locally.</p>
+        <div class="mini-list" id="recentActivity"><div class="empty">No activity logged yet.</div></div>
+        <button type="button" class="secondary" style="margin-top:10px" data-go="activityView">Body BMI, weight goal &amp; steps →</button>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE CONVERSATIONAL ALERTS & CALENDAR ALARMS -->
+    <div class="alert-card">
+      <div class="section-head" style="margin-bottom:6px">
+        <div>
+          <div class="eyebrow">CONVERSATIONAL NUDGES · PHONE ALARM &amp; CALENDAR</div>
+          <h2>Interactive Alerts &amp; Calendar Alarms</h2>
+        </div>
+        <button type="button" class="primary" id="enableWebNotifsBtn" style="padding:8px 12px;font-size:11px">🔔 Enable Web Alerts</button>
+      </div>
+      <p class="muted">Playful, friend-style nudges with one-tap actions plus recurring <b>.ics Phone Calendar Alarms</b>.</p>
+
+      <div class="alert-grid">
+        <div class="alert-item">
+          <div class="alert-item-head">
+            <b>💧 Hydration Banter &amp; Nudges</b>
+            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="waterAlertToggle"> Active</label>
+          </div>
+          <div class="muted" style="margin-top:4px">Nudge every <select id="waterIntervalSelect" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff"><option value="60">60 min</option><option value="90" selected>90 min</option><option value="120">2 hrs</option></select></div>
+          <div class="alert-controls">
+            <button type="button" class="secondary" id="testAlertBtn" style="padding:6px 10px;font-size:11px">💬 Preview Interactive Nudge</button>
+            <button type="button" class="secondary" data-ics-type="water" style="padding:6px 10px;font-size:11px">📅 Add Phone Alarm (.ics)</button>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-item-head">
+            <b>🚶 Walk &amp; Meal Check-in Alerts</b>
+            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="walkAlertToggle"> Active</label>
+          </div>
+          <div class="muted" style="margin-top:4px">Daily walk nudge at: <input type="time" id="walkAlertTime" value="17:30"></div>
+          <div class="alert-controls">
+            <button type="button" class="secondary" data-ics-type="walk" style="padding:6px 10px;font-size:11px">📅 Walk Alarm (.ics)</button>
+            <button type="button" class="secondary" data-ics-type="meals" style="padding:6px 10px;font-size:11px">🍽 5-Meal Schedule (.ics)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD VIEW -->
+  <section id="foodView" class="view">
+    <div class="welcome">
+      <div class="eyebrow">CUSTOM MEAL BUILDER &amp; DIET FILTERS</div>
+      <h1>Eat what <span>you have.</span></h1>
+      <p>Filter by diet preference, pick available dishes, adjust exact quantities (0.5×, 1×, 1.5×, 2×…), or customize a suggested meal.</p>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="tray">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <b style="font-size:12px">🍽 Selected Dishes Tray (<span id="trayCount">0</span> items)</b>
+            <span class="muted" id="trayKcal">0 kcal · P 0g · C 0g · F 0g</span>
+          </div>
+          <div class="tray-list" id="trayList"><span class="muted">Tap any dish below (or tap "Customize" on a suggested meal) to build your plate…</span></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <select id="slotSelect" class="field" style="flex:1">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Mid-Morning Snack">Mid-Morning Snack</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Evening Snack">Evening Snack</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+            <button type="button" class="secondary" id="autoFitTray" style="padding:10px 11px" title="Auto-adjusts your selected dishes' quantities to match this meal slot's calorie budget">✨ Auto-Fit Slot</button>
+            <button type="button" class="secondary" id="clearTray" style="padding:10px 11px">Clear</button>
+            <button type="button" class="primary" id="commitTray">Log Tray →</button>
+          </div>
+          <div class="tray-hint"><b>What is ✨ Auto-Fit Slot?</b> Pick any dishes you want in your tray, select a meal period (e.g., Lunch), and tap <b>Auto-Fit Slot</b>—it automatically scales your dish portions (`0.5×`, `1×`, `1.5×`, `2×`) so your plate matches that meal's ideal calorie budget without manual math.</div>
+        </div>
+
+        <button type="button" class="search-toggle" id="toggleSearchDrawer">
+          <span>🔍 Filter &amp; Search Available Dishes, Sides &amp; Salads</span>
+          <span id="drawerArrow">▼</span>
+        </button>
+
+        <div class="search-drawer open" id="searchDrawer">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px" id="dietFilters">
+            <span class="muted" style="margin-right:2px">Diet:</span>
+            <button type="button" class="chip active" data-diet="all">All</button>
+            <button type="button" class="chip" data-diet="veg">Veg</button>
+            <button type="button" class="chip" data-diet="egg">Eggetarian</button>
+            <button type="button" class="chip" data-diet="nonveg">Non-Veg</button>
+          </div>
+          <input id="foodSearch" class="field" placeholder="Search idli, dosa, upma, chapati, rice, dal, egg, chicken, salad, almonds…">
+          <div class="search-results" id="foodResults"></div>
+        </div>
+
+        <div class="advisor" id="portionAdvisor"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div><div class="eyebrow">TODAY'S LOG</div><h2>Logged dishes &amp; quantities</h2></div>
+          <span class="muted" id="entryCount">0 entries</span>
+        </div>
+        <div id="entries"><div class="empty">No food logged yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVITY, BMI, WEIGHT GOAL ROADMAP & PHONE SYNC VIEW -->
+  <section id="activityView" class="view">
+    <div class="welcome">
+      <div class="eyebrow">BODY METRICS · WEIGHT LOSS ROADMAP · PHONE STEPS</div>
+      <h1>Your pace, <span>personalized.</span></h1>
+      <p>Enter your height, current weight, target weight, and timeframe to calculate your BMI, daily calorie intake, steps to walk, and active burn target.</p>
+    </div>
+
+    <!-- PERSONALIZED WEIGHT-LOSS ROADMAP, HEIGHT, WEIGHT & BMI CARD -->
+    <div class="planner-card">
+      <div class="section-head" style="margin-bottom:8px">
+        <div>
+          <div class="eyebrow">PERSONALIZED WEIGHT &amp; STEP CALCULATOR</div>
+          <h2 style="font-size:19px;margin:2px 0">BMI, Weight Goal &amp; Walking Target</h2>
+        </div>
+        <button type="button" class="primary" id="applyPlanBtn" style="padding:9px 13px;font-size:11px">✨ Apply Calorie Target to Dashboard</button>
+      </div>
+
+      <div class="activity-grid" style="grid-template-columns:repeat(3,1fr)">
+        <label>Height (cm)
+          <input id="bodyHeight" class="field" type="number" min="110" max="240" placeholder="cm">
+        </label>
+        <label>Current Weight (kg)
+          <input id="bodyWeight" class="field" type="number" step="0.1" min="25" max="250" placeholder="kg">
+        </label>
+        <label>Target Weight (kg)
+          <input id="targetWeight" class="field" type="number" step="0.1" min="25" max="250" placeholder="kg">
+        </label>
+        <label>Timeframe (months)
+          <input id="goalMonths" class="field" type="number" min="1" max="24" placeholder="months">
+        </label>
+        <label>Age (years)
+          <input id="bodyAge" class="field" type="number" min="14" max="100" placeholder="years">
+        </label>
+        <label>Sex / Baseline
+          <select id="bodySex" class="field">
+            <option value="male">Male · Light baseline</option>
+            <option value="female">Female · Light baseline</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="bmi-strip">
+        <div class="metric-box">
+          <small>BODY MASS INDEX (BMI)</small>
+          <b id="bmiVal">—</b>
+          <span class="metric-badge" id="bmiCat">Enter height &amp; weight</span>
+        </div>
+        <div class="metric-box">
+          <small>HEALTHY WEIGHT RANGE</small>
+          <b id="healthyRangeVal">—</b>
+          <small>BMI 18.5 – 24.9 kg/m²</small>
+        </div>
+        <div class="metric-box">
+          <small>MAINTENANCE (TDEE)</small>
+          <b id="tdeeVal">—</b>
+          <small>kcal / day before deficit</small>
+        </div>
+        <div class="metric-box">
+          <small>LOGGED PROGRESS RATE</small>
+          <b id="progressRateVal">0.0 kg/wk</b>
+          <small id="progressRateSub">Log weights to track pace</small>
+        </div>
+      </div>
+
+      <div class="roadmap-result" id="roadmapBox">
+        <div style="font-size:12px;font-weight:800;color:var(--accent)" id="roadmapHeadline">Enter your current weight, target weight, and months above to generate your plan.</div>
+        <div class="roadmap-grid">
+          <div class="road-pill">
+            <small>SUGGESTED FOOD INTAKE</small>
+            <b id="planIntakeKcal">—</b>
+            <small>kcal / day to eat</small>
+          </div>
+          <div class="road-pill">
+            <small>DAILY WALKING TARGET</small>
+            <b id="planDailySteps">—</b>
+            <small id="planStepsSub">steps / day</small>
+          </div>
+          <div class="road-pill">
+            <small>ACTIVE CALORIES TO BURN</small>
+            <b id="planBurnKcal">—</b>
+            <small id="planBurnSub">kcal / day via walking</small>
+          </div>
+        </div>
+        <div class="muted" id="roadmapNote" style="font-size:11px"></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="sensor-box">
+          <div class="sensor-top">
+            <div>
+              <b style="font-size:13px">📱 Connected Phone Step Tracker</b>
+              <div class="muted" id="sensorStatus">Ready · Auto-saves progress to today's log</div>
+            </div>
+            <button type="button" class="primary" id="toggleSensor">Connect Phone</button>
+          </div>
+          <div class="sensor-stats">
+            <div class="stat-pill"><b id="liveSteps">0</b><small>Saved Steps Today</small></div>
+            <div class="stat-pill"><b id="liveDist">0.00 km</b><small>Est. Distance</small></div>
+            <div class="stat-pill"><b id="liveWalkMins">0 min</b><small>Active Walk</small></div>
+          </div>
+          <div class="sensor-actions">
+            <button type="button" class="secondary" id="syncPhoneToLog" style="padding:7px 11px;font-size:11px">💾 Save Phone Progress to History</button>
+            <button type="button" class="secondary" id="importHealthCsv" style="padding:7px 11px;font-size:11px">📥 Import Steps CSV</button>
+            <input type="file" id="csvFileInput" accept=".csv,.txt" style="display:none">
+          </div>
+        </div>
+
+        <h2 style="font-size:17px;margin:6px 0 10px">Log walk, workout or weight check-in</h2>
+        <form id="activityForm">
+          <div class="activity-grid">
+            <label>Activity type
+              <select id="activityType" class="field">
+                <option>Walking</option>
+                <option>Running</option>
+                <option>Cycling</option>
+                <option>Gym workout</option>
+                <option>Home workout</option>
+              </select>
+            </label>
+            <label>Duration (min)
+              <input id="activityMins" class="field" type="number" min="1" placeholder="Minutes" required>
+            </label>
+            <label>Steps (optional)
+              <input id="stepsInput" class="field" type="number" min="0" placeholder="Steps">
+            </label>
+            <label>Weight check-in (kg, updates progress rate)
+              <input id="weightInput" class="field" type="number" step="0.1" min="25" max="250" placeholder="kg">
+            </label>
+          </div>
+          <button type="submit" class="primary" style="margin-top:12px">Save entry</button>
+        </form>
+
+        <div class="mini-list" id="activityHistory"></div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">PROGRESS RATE &amp; 90-DAY GRAPHS</div>
+        <h2 style="font-size:18px;margin:4px 0 8px">Weight &amp; Steps Trend</h2>
+        <div class="chart-wrap">
+          <div class="muted" style="margin-bottom:4px"><b>Weight Progress (kg)</b> (Logged check-ins)</div>
+          <svg id="weightChart" viewBox="0 0 320 105"></svg>
+        </div>
+        <div class="chart-wrap">
+          <div class="muted" style="margin-bottom:4px"><b>Daily Steps</b> (Phone synced + logged)</div>
+          <svg id="stepsChart" viewBox="0 0 320 105"></svg>
+        </div>
+
+        <div class="eyebrow" style="margin-top:16px">CONSISTENCY CALENDAR</div>
+        <div class="calendar" id="activityCalendar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS, PROFILE, WEB APP INSTALL & ANDROID APK GUIDE VIEW -->
+  <section id="settingsView" class="view">
+    <div class="welcome">
+      <div class="eyebrow">PROFILE · PREFERENCES · WEB APP &amp; ANDROID APK</div>
+      <h1>Your profile &amp; <span>app installer.</span></h1>
+      <p>Update your photo, username, and nickname, customize nutrition targets, or install DailyFuel as a standalone web app / Android APK.</p>
+    </div>
+
+    <!-- USER PROFILE SETTINGS CARD -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="eyebrow">LOCAL USER PROFILE (NO PASSWORD REQUIRED)</div>
+      <h2 style="font-size:18px;margin:4px 0">Profile Photo, Username &amp; Nickname</h2>
+      <div class="avatar-picker" style="margin-bottom:12px">
+        <div class="avatar-lg" id="settingsAvatarPreview">✳</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button type="button" class="secondary" id="settingsPickPhoto" style="padding:8px 12px;font-size:11px">📷 Change Photo</button>
+          <button type="button" class="secondary" id="settingsRemovePhoto" style="padding:8px 12px;font-size:11px">Remove Photo</button>
+          <input type="file" id="settingsPhotoInput" accept="image/*" style="display:none">
+        </div>
+      </div>
+      <form id="settingsProfileForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+        <label style="font-size:10px;font-weight:750;color:var(--muted)">Username
+          <input id="settingsUsernameInput" class="field" placeholder="Enter your username" style="margin-top:5px">
+        </label>
+        <label style="font-size:10px;font-weight:750;color:var(--muted)">Nickname
+          <input id="settingsNicknameInput" class="field" placeholder="Enter your nickname" style="margin-top:5px">
+        </label>
+        <button type="submit" class="primary" style="padding:11px 16px">Save Profile</button>
+      </form>
+    </div>
+
+    <!-- NUTRITION TARGETS CARD -->
+    <div class="card">
+      <form id="settingsForm">
+        <div class="settings-grid">
+          <label>Calories / day<input id="goalInput" class="field" type="number" min="500"></label>
+          <label>Protein (g)<input id="proteinInput" class="field" type="number" min="1"></label>
+          <label>Carbs (g)<input id="carbsInput" class="field" type="number" min="1"></label>
+          <label>Fat (g)<input id="fatInput" class="field" type="number" min="1"></label>
+          <label>Fiber (g)<input id="fiberInput" class="field" type="number" min="1"></label>
+          <label>Water (ml)<input id="waterGoalInput" class="field" type="number" min="250"></label>
+        </div>
+        <button type="submit" class="primary" style="margin-top:16px">Save targets</button>
+      </form>
+      <div class="notice">Changing calories via the ring pen editor or Weight Goal Calculator automatically recalculates macros (32% Protein, 44% Carbs, 24% Fat, 20g Fiber/1,000 kcal) and scales meal portions across all 5 meal periods.</div>
+    </div>
+
+    <!-- WEB APP DOWNLOAD, CHROME SHORTCUT & ANDROID APK PACKAGE BUILDER -->
+    <div class="card" style="margin-top:14px" id="updateSectionCard">
+      <div class="eyebrow">WEB APP · CHROME HOME SCREEN · ANDROID APK</div>
+      <h2 style="font-size:18px;margin:4px 0">Install Web App, Download Bundle &amp; Android APK</h2>
+      <p class="muted">Current local version: <strong id="appVersionBadge">DailyFuel v2.16.0</strong> · Status: <strong id="hostModeBadge">Checking...</strong></p>
+
+      <div class="app-card-grid">
+        <div class="app-box">
+          <h3>📲 Install / Download Web App</h3>
+          <p id="installDesc">Add DailyFuel directly to your phone's home screen with one tap—no extra files needed—or download a single-file offline copy.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="primary" id="installPwaBtn">📲 Install Web App</button>
+            <button type="button" class="secondary" id="downloadAppBtn">⬇ Download Offline App</button>
+          </div>
+          <div class="muted" style="margin-top:8px;font-size:10px">On Android Chrome: tap <b>Install Web App</b> (or browser menu <b>⋮ → Install app / Add to Home screen</b>). On iPhone Safari: tap <b>Share → Add to Home Screen</b>.</div>
+        </div>
+
+        <div class="app-box" id="updateBox">
+          <h3>🔄 Update Software (GitHub)</h3>
+          <p id="updateStatus">Installed: <b>v2.16.0</b>. Checks your GitHub deployment (<code>version.json</code> / latest commit) and updates without erasing your saved data.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="primary" id="checkUpdateBtn">Check &amp; Update Now</button>
+          </div>
+          <div style="margin-top:10px">
+            <label class="muted" style="font-size:10px;display:block">GitHub Repo (<code>owner/repo</code>) for live update alerts:</label>
+            <input id="ghRepoInput" class="field" style="padding:7px 10px;font-size:11px;margin-top:4px" placeholder="owner/repository-name">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 style="font-size:17px;margin-top:0">Data &amp; privacy</h2>
+      <p class="muted">All profile details, body metrics, logs, targets, and phone steps are stored locally on this device. Export JSON anytime for backup.</p>
+      <div class="quick-row" style="margin-bottom:0">
+        <button type="button" class="secondary" id="exportBtn">Export JSON backup</button>
+        <button type="button" class="secondary" id="clearBtn">Reset local data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button type="button" class="tab active" data-tab="homeView"><span class="ico">⌂</span>Home</button>
+  <button type="button" class="tab" data-tab="foodView"><span class="ico">＋</span>Food</button>
+  <button type="button" class="tab" data-tab="activityView"><span class="ico">◷</span>Activity</button>
+  <button type="button" class="tab" data-tab="settingsView"><span class="ico">⚙</span>Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const APP_VERSION='2.16.0';
+const $=s=>document.querySelector(s);
+const todayKey=()=>new Date().toISOString().slice(0,10);
+
+const SLOTS=[
+  {name:'Breakfast',time:'7:30 AM – 9:30 AM',startHour:8,duration:'2 hr morning window',ico:'🌅',share:0.25},
+  {name:'Mid-Morning Snack',time:'10:30 AM – 11:30 AM',startHour:10,duration:'1 hr mid-day bridge',ico:'🥜',share:0.12},
+  {name:'Lunch',time:'12:30 PM – 2:30 PM',startHour:13,duration:'2 hr afternoon window',ico:'🍛',share:0.30},
+  {name:'Evening Snack',time:'4:30 PM – 6:00 PM',startHour:17,duration:'1.5 hr evening boost',ico:'☕',share:0.10},
+  {name:'Dinner',time:'7:30 PM – 9:30 PM',startHour:20,duration:'2 hr night window',ico:'🌙',share:0.23}
+];
+
+const DAILY_QUOTES=[
+  {q:'“Begin your day with what you eat—every clean plate is a vote for the energy you carry.”',a:'DailyFuel Morning Thought'},
+  {q:'“Small plates, steady steps, and one extra glass of water beat extreme diets every single week.”',a:'DailyFuel Consistency Note'},
+  {q:'“Your future self is built in the quiet choices between Breakfast and Dinner.”',a:'DailyFuel Daily Fuel'},
+  {q:'“Do not count the days—make today’s plate and today’s walk count.”',a:'DailyFuel Mindset'},
+  {q:'“Discipline is choosing what fuels your goal over what only tempts your mood.”',a:'DailyFuel Focus'},
+  {q:'“A 20-minute walk and a bowl of fiber do more for tomorrow than guilt ever will.”',a:'DailyFuel Habit Lab'}
+];
+
+const base={
+  profile:{onboarded:false,username:'',nickname:'',avatar:''},
+  body:{heightCm:'',weightKg:'',targetKg:'',months:3,age:25,sex:'male'},
+  goal:1500,proteinGoal:120,carbsGoal:165,fatGoal:40,fiberGoal:30,waterGoal:2500,
+  water:0,waterLogs:[],logs:[],activities:[],weights:[],
+  phoneStepsByDate:{},sensorAutoConnect:false,
+  alerts:{waterEnabled:false,waterMins:90,walkEnabled:false,walkTime:'17:30',lastWaterPing:0,lastWalkDate:''},
+  dietFilter:'all',version:APP_VERSION,ghRepo:'',latestRemoteVersion:null,remoteUpdateUrl:''
+};
+let state;
+try{state={...base,...JSON.parse(localStorage.getItem('dailyfuel-v16')||'{}')}}catch(e){state={...base}}
+state.profile={...base.profile,...(state.profile||{})};
+state.body={...base.body,...(state.body||{})};
+state.alerts={...base.alerts,...(state.alerts||{})};
+if(!Array.isArray(state.waterLogs))state.waterLogs=[];
+if(!state.phoneStepsByDate||typeof state.phoneStepsByDate!=='object')state.phoneStepsByDate={};
+
+const foods=[
+  {name:'Idli',portion:'2 pcs (80 g)',grams:80,diet:'veg',kcal:130,p:4.6,c:26,f:.6,fi:1.6},
+  {name:'Dosa (plain)',portion:'1 medium (85 g)',grams:85,diet:'veg',kcal:155,p:3.6,c:26,f:3.5,fi:1.4},
+  {name:'Masala dosa',portion:'1 medium (160 g)',grams:160,diet:'veg',kcal:290,p:6.2,c:44,f:9.5,fi:4},
+  {name:'Egg dosa',portion:'1 medium (135 g)',grams:135,diet:'egg',kcal:225,p:10.5,c:25,f:8.5,fi:1.5},
+  {name:'Upma',portion:'1 bowl (150 g)',grams:150,diet:'veg',kcal:210,p:4.8,c:35,f:6.2,fi:2.5},
+  {name:'Pesarattu',portion:'1 medium (110 g)',grams:110,diet:'veg',kcal:175,p:8.2,c:26,f:4,fi:4.2},
+  {name:'Poha with peanuts',portion:'1 bowl (150 g)',grams:150,diet:'veg',kcal:205,p:4.5,c:36,f:5.2,fi:2.5},
+  {name:'Peanut chutney',portion:'2 tbsp (30 g)',grams:30,diet:'veg',kcal:85,p:3.2,c:4.5,f:6.2,fi:1.4},
+  {name:'Coconut chutney',portion:'2 tbsp (30 g)',grams:30,diet:'veg',kcal:55,p:1.1,c:3,f:4.5,fi:1.2},
+  {name:'Sambar',portion:'1 cup (150 g)',grams:150,diet:'veg',kcal:110,p:5.2,c:17,f:2.5,fi:4.5},
+  {name:'Rasam',portion:'1 cup (150 g)',grams:150,diet:'veg',kcal:45,p:1.5,c:7,f:1.2,fi:1.5},
+  {name:'Cooked white rice',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:195,p:4.1,c:43,f:.4,fi:.6},
+  {name:'Phulka / Chapati',portion:'2 pcs (70 g)',grams:70,diet:'veg',kcal:170,p:6,c:35,f:1,fi:4.6},
+  {name:'Dal tadka',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:185,p:9.5,c:27,f:3.8,fi:6.5},
+  {name:'Mixed veg curry',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:155,p:4.5,c:19,f:6,fi:5.5},
+  {name:'Rajma masala',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:215,p:11,c:35,f:3.2,fi:9},
+  {name:'Chole masala',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:240,p:11,c:38,f:5.5,fi:9},
+  {name:'Paneer bhurji',portion:'1 katori (140 g)',grams:140,diet:'veg',kcal:295,p:19,c:9,f:20,fi:2.2},
+  {name:'Fresh cucumber-carrot salad',portion:'1 bowl (120 g)',grams:120,diet:'veg',kcal:42,p:1.4,c:8.5,f:.3,fi:3.2},
+  {name:'Kachumber tomato-onion salad',portion:'1 bowl (120 g)',grams:120,diet:'veg',kcal:48,p:1.6,c:9.5,f:.4,fi:3.4},
+  {name:'Sprouts & pomegranate salad',portion:'1 bowl (130 g)',grams:130,diet:'veg',kcal:118,p:8.5,c:19,f:.8,fi:5.4},
+  {name:'Almonds (soaked)',portion:'10 pcs (14 g)',grams:14,diet:'veg',kcal:81,p:3,c:3,f:7,fi:1.7},
+  {name:'Roasted chana',portion:'1 small bowl (30 g)',grams:30,diet:'veg',kcal:115,p:6,c:18,f:1.8,fi:4.8},
+  {name:'Curd (plain)',portion:'1 katori (150 g)',grams:150,diet:'veg',kcal:95,p:5,c:7.5,f:4.8,fi:0},
+  {name:'Buttermilk (spiced)',portion:'1 glass (200 ml)',grams:200,diet:'veg',kcal:55,p:2.8,c:4.5,f:2.2,fi:0},
+  {name:'Boiled egg',portion:'2 large (100 g)',grams:100,diet:'egg',kcal:155,p:12.6,c:1.1,f:10.6,fi:0},
+  {name:'Egg bhurji (2 eggs)',portion:'1 bowl (120 g)',grams:120,diet:'egg',kcal:195,p:13.5,c:3.5,f:14,fi:1},
+  {name:'Chicken curry (homestyle)',portion:'1 katori (150 g)',grams:150,diet:'nonveg',kcal:270,p:23,c:9,f:15,fi:1.5},
+  {name:'Grilled chicken breast',portion:'120 g',grams:120,diet:'nonveg',kcal:198,p:37,c:0,f:4.3,fi:0},
+  {name:'Fish curry',portion:'1 katori (150 g)',grams:150,diet:'nonveg',kcal:225,p:21,c:7,f:11.5,fi:1.5},
+  {name:'Apple',portion:'1 medium (150 g)',grams:150,diet:'veg',kcal:78,p:.4,c:21,f:.2,fi:3.6},
+  {name:'Banana',portion:'1 medium (115 g)',grams:115,diet:'veg',kcal:102,p:1.2,c:26,f:.3,fi:3}
+];
+
+const meals=[
+  {name:'Idli & Peanut Chutney',emoji:'⚪',diet:'veg',slot:'Breakfast',items:[['Idli',1.5],['Peanut chutney',1],['Sambar',1]]},
+  {name:'Egg Dosa & Salad',emoji:'🍳',diet:'egg',slot:'Breakfast',items:[['Egg dosa',1],['Kachumber tomato-onion salad',1]]},
+  {name:'Almonds & Fruit Break',emoji:'🥜',diet:'veg',slot:'Mid-Morning Snack',items:[['Almonds (soaked)',1],['Apple',1]]},
+  {name:'Rice, Dal & Cucumber Salad',emoji:'🍛',diet:'veg',slot:'Lunch',items:[['Cooked white rice',1],['Dal tadka',1],['Fresh cucumber-carrot salad',1]]},
+  {name:'Chicken Curry & Rice Bowl',emoji:'🍲',diet:'nonveg',slot:'Lunch',items:[['Chicken curry (homestyle)',1],['Cooked white rice',1],['Fresh cucumber-carrot salad',1]]},
+  {name:'Sprouts & Buttermilk',emoji:'🥗',diet:'veg',slot:'Evening Snack',items:[['Sprouts & pomegranate salad',1],['Buttermilk (spiced)',1]]},
+  {name:'Chapati & Paneer Bhurji',emoji:'🫓',diet:'veg',slot:'Dinner',items:[['Phulka / Chapati',1],['Paneer bhurji',1],['Kachumber tomato-onion salad',1]]},
+  {name:'Grilled Chicken & Phulka',emoji:'🍗',diet:'nonveg',slot:'Dinner',items:[['Grilled chicken breast',1],['Phulka / Chapati',1],['Sprouts & pomegranate salad',1]]}
+];
+
+let tray=[],sensorActive=false,lastPeak=0,deferredInstallPrompt=null,wakeLock=null,draftAvatar='',latestCalculatedIntake=1500,quoteIdx=new Date().getDate()%DAILY_QUOTES.length,pingTimer=null;
+
+function save(){try{localStorage.setItem('dailyfuel-v16',JSON.stringify(state))}catch(e){}}
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
+function getTodayPhoneSteps(){return state.phoneStepsByDate[todayKey()]||0}
+function setTodayPhoneSteps(n){state.phoneStepsByDate[todayKey()]=n}
+function nick(){return state.profile.nickname||state.profile.username||'champ'}
+
+function renderQuote(){
+  const item=DAILY_QUOTES[quoteIdx%DAILY_QUOTES.length];
+  $('#dailyQuoteText').textContent=item.q;
+  $('#dailyQuoteAuthor').textContent=`${item.a} · Tap ↻ for another`;
+}
+$('#nextQuoteBtn').onclick=()=>{quoteIdx=(quoteIdx+1)%DAILY_QUOTES.length;renderQuote()};
+
+// Conversational interactive banter engine
+function buildContextualBanter(forceType=null){
+  const n=nick();
+  const hr=new Date().getHours();
+  const t=totals();
+  const remKcal=Math.max(0,Math.round(state.goal-t.kcal));
+  const remWater=Math.max(0,state.waterGoal-state.water);
+  const steps=getTodayPhoneSteps();
+
+  if(forceType==='water'||(!forceType&&remWater>=500&&Math.random()<0.4)){
+    const lines=[
+      {tag:'💧 HYDRATION PING',title:`Hey ${n}, your cells are texting “seen” at ${state.water} ml.`,body:`${remWater.toLocaleString()} ml still left today. One quick 250 ml glass?`,actions:[{label:'+250 ml Done 💧',fn:()=>logWaterAmount(250)},{label:'+500 ml Bottle',fn:()=>logWaterAmount(500)}]},
+      {tag:'💧 FRIENDLY NUDGE',title:`Plot twist: your brain isn’t hungry, it’s just thirsty.`,body:`You’re at ${(state.water/1000).toFixed(2)} L of ${(state.waterGoal/1000).toFixed(1)} L. Tap to log a sip.`,actions:[{label:'+250 ml Glass',fn:()=>logWaterAmount(250)},{label:'Open Water Log',fn:()=>showView('homeView')}]}
+    ];
+    return lines[Math.floor(Math.random()*lines.length)];
+  }
+
+  if(forceType==='walk'||(!forceType&&hr>=16&&steps<3000)){
+    return {
+      tag:'👟 STEP CHECK-IN',
+      title:`${n}, your shoes are staring at you from the corner.`,
+      body:`${steps.toLocaleString()} steps logged so far. A brisk 20-minute walk burns ~120 kcal!`,
+      actions:[{label:'Connect Phone Steps',fn:()=>{showView('activityView');startPhoneSensor(false);}},{label:'Log Walk',fn:()=>showView('activityView')}]
+    };
+  }
+
+  if(t.kcal===0){
+    return {
+      tag:'🌅 MORNING FUEL',
+      title:`Idli called—it misses the sambar, ${n}.`,
+      body:`Begin your day with what you eat. Your ${state.goal.toLocaleString()} kcal canvas is wide open!`,
+      actions:[{label:'Log Breakfast +',fn:()=>{const m=getSlotSuggestion('Breakfast');if(m){getScaledMealItems(m).forEach(({food,qty})=>state.logs.push({...food,qty,slot:'Breakfast'}));save();render();toast('Breakfast logged!');}}},{label:'Build My Plate',fn:()=>showView('foodView')}]
+    };
+  }
+
+  if(hr>=12&&hr<15&&!state.logs.some(x=>x.slot==='Lunch')){
+    return {
+      tag:'🍛 LUNCH O’CLOCK',
+      title:`Dal-rice > random afternoon cravings, ${n}.`,
+      body:`You still have ${remKcal.toLocaleString()} kcal left in today’s budget. Log Lunch in one tap!`,
+      actions:[{label:'Log Suggested Lunch',fn:()=>{const m=getSlotSuggestion('Lunch');if(m){getScaledMealItems(m).forEach(({food,qty})=>state.logs.push({...food,qty,slot:'Lunch'}));save();render();toast('Lunch logged!');}}},{label:'Customize Tray',fn:()=>showView('foodView')}]
+    };
+  }
+
+  if(hr>=19&&!state.logs.some(x=>x.slot==='Dinner')){
+    return {
+      tag:'🌙 DINNER CHECK',
+      title:`${remKcal.toLocaleString()} kcal left for Dinner—finish the day like a boss.`,
+      body:`Keep dinner light, high-protein, and high-fiber so tomorrow’s weigh-in smiles back.`,
+      actions:[{label:'Log Suggested Dinner',fn:()=>{const m=getSlotSuggestion('Dinner');if(m){getScaledMealItems(m).forEach(({food,qty})=>state.logs.push({...food,qty,slot:'Dinner'}));save();render();toast('Dinner logged!');}}},{label:'Pick Dishes',fn:()=>showView('foodView')}]
+    };
+  }
+
+  return {
+    tag:'✨ DAILYFUEL PULSE',
+    title:`${Math.round(t.kcal).toLocaleString()} kcal logged, ${remKcal.toLocaleString()} kcal left, ${n}.`,
+    body:`Stay consistent—small plates and steady steps beat crash diets every time.`,
+    actions:[{label:'Add Food',fn:()=>showView('foodView')},{label:'+250 ml Water',fn:()=>logWaterAmount(250)}]
+  };
+}
+
+function showInteractivePing(forceType=null){
+  const msg=buildContextualBanter(forceType);
+  $('#pingTag').textContent=msg.tag;
+  $('#pingTitle').textContent=msg.title;
+  $('#pingBody').textContent=msg.body;
+  const actBox=$('#pingActions');
+  actBox.innerHTML='';
+  msg.actions.forEach((a,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className=i===0?'act-primary':'act-ghost';
+    btn.textContent=a.label;
+    btn.onclick=()=>{hideInteractivePing();a.fn();};
+    actBox.appendChild(btn);
+  });
+  $('#chatPing').classList.add('show');
+  clearTimeout(pingTimer);
+  pingTimer=setTimeout(hideInteractivePing,9500);
+
+  if('Notification' in window&&Notification.permission==='granted'){
+    try{
+      if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+        navigator.serviceWorker.ready.then(reg=>{
+          reg.showNotification(msg.title,{
+            body:msg.body,
+            tag:'dailyfuel-banter',
+            actions:msg.actions.slice(0,2).map((a,idx)=>({action:'act_'+idx,title:a.label}))
+          });
+        }).catch(()=>{});
+      }else{
+        new Notification(msg.title,{body:msg.body});
+      }
+    }catch(e){}
+  }
+}
+
+function hideInteractivePing(){
+  $('#chatPing').classList.remove('show');
+}
+$('#closePing').onclick=hideInteractivePing;
+
+function compressImage(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement('canvas');
+        c.width=160;c.height=160;
+        const ctx=c.getContext('2d');
+        const min=Math.min(img.width,img.height);
+        ctx.drawImage(img,(img.width-min)/2,(img.height-min)/2,min,min,0,0,160,160);
+        resolve(c.toDataURL('image/jpeg',0.82));
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderAvatar(el,avatar,name){
+  if(avatar)el.innerHTML=`<img src="${avatar}" alt="Profile">`;
+  else el.textContent=(name||'✳').trim().charAt(0).toUpperCase()||'✳';
+}
+
+function renderProfile(){
+  const p=state.profile;
+  const displayNick=p.nickname||p.username||'';
+  const userTag=p.username?'@'+p.username.replace(/^@/,''):'@dailyfuel';
+  $('#headerNickname').textContent=displayNick||'Set Profile';
+  $('#headerUsername').textContent=userTag;
+  renderAvatar($('#headerAvatar'),p.avatar,displayNick);
+  renderAvatar($('#settingsAvatarPreview'),p.avatar,displayNick);
+  $('#settingsUsernameInput').value=p.username||'';
+  $('#settingsNicknameInput').value=p.nickname||'';
+
+  if(displayNick){
+    $('#welcomeEyebrow').textContent=`WELCOME BACK, ${displayNick.toUpperCase()}`;
+    $('#welcomeHeading').innerHTML=`Make today <span>count, ${displayNick}.</span>`;
+  }else{
+    $('#welcomeEyebrow').textContent='YOUR DAILY NUTRITION COMPANION';
+    $('#welcomeHeading').innerHTML='Make today <span>count.</span>';
+  }
+}
+
+if(!state.profile.onboarded){
+  $('#profileModal').classList.add('open');
+}
+$('#modalPickPhoto').onclick=()=>$('#modalPhotoInput').click();
+$('#modalPhotoInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  draftAvatar=await compressImage(f);
+  renderAvatar($('#modalAvatarPreview'),draftAvatar,$('#modalNickname').value||$('#modalUsername').value);
+};
+$('#modalProfileForm').onsubmit=e=>{
+  e.preventDefault();
+  const uname=$('#modalUsername').value.trim();
+  const nick=$('#modalNickname').value.trim()||uname;
+  state.profile={onboarded:true,username:uname,nickname:nick,avatar:draftAvatar};
+  save();
+  $('#profileModal').classList.remove('open');
+  renderProfile();
+  setTimeout(()=>showInteractivePing(),400);
+};
+
+$('#settingsPickPhoto').onclick=()=>$('#settingsPhotoInput').click();
+$('#settingsPhotoInput').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  state.profile.avatar=await compressImage(f);
+  save();renderProfile();
+  toast('Profile photo updated');
+};
+$('#settingsRemovePhoto').onclick=()=>{
+  state.profile.avatar='';
+  save();renderProfile();
+  toast('Profile photo removed');
+};
+$('#settingsProfileForm').onsubmit=e=>{
+  e.preventDefault();
+  const uname=$('#settingsUsernameInput').value.trim();
+  const nick=$('#settingsNicknameInput').value.trim()||uname;
+  state.profile={...state.profile,onboarded:true,username:uname,nickname:nick};
+  save();renderProfile();
+  toast('Profile saved!');
+};
+
+// Personalized BMI, Weight-Loss Roadmap & Walking Burn Calculator
+function calculateBodyPlan(){
+  const b=state.body;
+  const h=Number(b.heightCm)||0;
+  const w=Number(b.weightKg)||0;
+  const tw=Number(b.targetKg)||w;
+  const months=Math.max(1,Number(b.months)||3);
+  const age=Math.max(14,Number(b.age)||25);
+  const sex=b.sex||'male';
+
+  if(h>=110&&w>=25){
+    const hm=h/100;
+    const bmi=w/(hm*hm);
+    let cat='Normal';
+    if(bmi<18.5)cat='Underweight';
+    else if(bmi<25)cat='Healthy';
+    else if(bmi<30)cat='Overweight';
+    else cat='Obese';
+
+    const minHealthy=(18.5*hm*hm).toFixed(1);
+    const maxHealthy=(24.9*hm*hm).toFixed(1);
+
+    const bmr=(10*w)+(6.25*h)-(5*age)+(sex==='male'?5:-161);
+    const tdee=Math.round(bmr*1.375);
+
+    $('#bmiVal').textContent=bmi.toFixed(1);
+    $('#bmiCat').textContent=cat;
+    $('#healthyRangeVal').textContent=`${minHealthy}–${maxHealthy} kg`;
+    $('#tdeeVal').textContent=tdee.toLocaleString();
+
+    if(state.weights.length>=2){
+      const first=state.weights[0];
+      const last=state.weights[state.weights.length-1];
+      const days=Math.max(1,(new Date(last.date)-new Date(first.date))/86400000);
+      const diff=last.kg-first.kg;
+      const wkRate=(diff/days)*7;
+      $('#progressRateVal').textContent=`${wkRate>0?'+':''}${wkRate.toFixed(2)} kg/wk`;
+      $('#progressRateSub').textContent=`${first.kg} → ${last.kg} kg logged`;
+    }else if(state.weights.length===1){
+      $('#progressRateVal').textContent=`${state.weights[0].kg} kg`;
+      $('#progressRateSub').textContent='Log 2nd weigh-in for rate';
+    }else{
+      $('#progressRateVal').textContent='0.0 kg/wk';
+      $('#progressRateSub').textContent='Log weights below to track';
+    }
+
+    const deltaKg=w-tw;
+    const totalDays=months*30;
+    const weeklyKg=Math.abs(deltaKg)/(months*4.33);
+    const dailyDeficit=Math.round((deltaKg*7700)/totalDays);
+    let activeBurnKcal=0;
+    let foodIntakeKcal=tdee;
+    if(deltaKg>0.2){
+      activeBurnKcal=Math.max(250,Math.min(750,Math.round(dailyDeficit*0.38)));
+      const dietCut=Math.max(0,dailyDeficit-activeBurnKcal);
+      const floorKcal=sex==='male'?1500:1200;
+      foodIntakeKcal=Math.max(floorKcal,Math.round((tdee-dietCut)/50)*50);
+      const actualDietCut=Math.max(0,tdee-foodIntakeKcal);
+      activeBurnKcal=Math.max(activeBurnKcal,Math.min(850,dailyDeficit-actualDietCut));
+    }else if(deltaKg<-0.2){
+      activeBurnKcal=200;
+      foodIntakeKcal=Math.round((tdee+Math.abs(dailyDeficit)+200)/50)*50;
+    }else{
+      activeBurnKcal=250;
+      foodIntakeKcal=tdee;
+    }
+
+    const kcalPer1kSteps=Math.max(28,w*0.45);
+    const dailySteps=Math.round(((activeBurnKcal/kcalPer1kSteps)*1000)/250)*250;
+    const walkMins=Math.round(dailySteps/105);
+
+    latestCalculatedIntake=foodIntakeKcal;
+
+    $('#planIntakeKcal').textContent=`${foodIntakeKcal.toLocaleString()} kcal`;
+    $('#planDailySteps').textContent=`${dailySteps.toLocaleString()} steps`;
+    $('#planStepsSub').textContent=`~${walkMins} min brisk walk/day`;
+    $('#planBurnKcal').textContent=`${activeBurnKcal} kcal`;
+    $('#planBurnSub').textContent=`~${Math.round(kcalPer1kSteps)} kcal / 1,000 steps`;
+
+    if(deltaKg>0.2){
+      $('#roadmapHeadline').textContent=`Roadmap: ${w} kg → ${tw} kg in ${months} mo (${deltaKg.toFixed(1)} kg · ~${weeklyKg.toFixed(2)} kg/wk)`;
+      $('#roadmapNote').textContent=`Daily energy deficit needed: ~${dailyDeficit} kcal/day = Eat ${foodIntakeKcal.toLocaleString()} kcal + Burn ${activeBurnKcal} kcal via ${dailySteps.toLocaleString()} steps/day.${weeklyKg>1?' Note: Losing >1 kg/week is aggressive; consider extending timeframe or consulting a clinician.':''}`;
+    }else if(deltaKg<-0.2){
+      $('#roadmapHeadline').textContent=`Lean Gain Plan: ${w} kg → ${tw} kg in ${months} mo (+${Math.abs(deltaKg).toFixed(1)} kg)`;
+      $('#roadmapNote').textContent=`Eat ~${foodIntakeKcal.toLocaleString()} kcal/day with ${dailySteps.toLocaleString()} daily steps for cardiovascular health.`;
+    }else{
+      $('#roadmapHeadline').textContent=`Maintenance Plan at ${w} kg (BMI ${bmi.toFixed(1)})`;
+      $('#roadmapNote').textContent=`Maintain ~${foodIntakeKcal.toLocaleString()} kcal/day and ${dailySteps.toLocaleString()} steps/day.`;
+    }
+  }else{
+    $('#bmiVal').textContent='—';
+    $('#bmiCat').textContent='Enter height & weight';
+    $('#healthyRangeVal').textContent='—';
+    $('#tdeeVal').textContent='—';
+    $('#planIntakeKcal').textContent='—';
+    $('#planDailySteps').textContent='—';
+    $('#planStepsSub').textContent='steps / day';
+    $('#planBurnKcal').textContent='—';
+    $('#planBurnSub').textContent='kcal / day via walking';
+    $('#roadmapHeadline').textContent='Enter your height, current weight, target weight, and months above to generate your plan.';
+    $('#roadmapNote').textContent='';
+  }
+}
+
+function bindBodyInputs(){
+  $('#bodyHeight').value=state.body.heightCm||'';
+  $('#bodyWeight').value=state.body.weightKg||'';
+  $('#targetWeight').value=state.body.targetKg||'';
+  $('#goalMonths').value=state.body.months||'';
+  $('#bodyAge').value=state.body.age||'';
+  $('#bodySex').value=state.body.sex||'male';
+
+  const onBodyChange=()=>{
+    state.body={
+      heightCm:+$('#bodyHeight').value||'',
+      weightKg:+$('#bodyWeight').value||'',
+      targetKg:+$('#targetWeight').value||'',
+      months:+$('#goalMonths').value||3,
+      age:+$('#bodyAge').value||25,
+      sex:$('#bodySex').value
+    };
+    save();
+    calculateBodyPlan();
+  };
+  ['bodyHeight','bodyWeight','targetWeight','goalMonths','bodyAge','bodySex'].forEach(id=>{
+    $('#'+id).oninput=onBodyChange;
+    $('#'+id).onchange=onBodyChange;
+  });
+}
+
+$('#applyPlanBtn').onclick=()=>{
+  if(latestCalculatedIntake>=800&&state.body.heightCm&&state.body.weightKg){
+    autoProportion(latestCalculatedIntake);
+    save();fillSettings();render();
+    toast(`Applied ${latestCalculatedIntake.toLocaleString()} kcal target & scaled all 5 meal periods!`);
+    showView('homeView');
+  }else{
+    toast('Enter your height and weight first');
+  }
+};
+
+// Installable PWA setup: manifest + offline service worker are served as real files.
+(function setupPwa(){
+  const isHttps=location.protocol==='https:' || location.hostname==='localhost';
+  $('#hostModeBadge').textContent=isHttps?(`Live Web App (${location.host})`):'Local Preview (Host on GitHub Pages for Install & Offline Use)';
+  if(isHttps && 'serviceWorker' in navigator){
+    window.addEventListener('load',()=>{
+      navigator.serviceWorker.register('./sw.js').then(()=>{
+        console.info('DailyFuel offline support is ready.');
+      }).catch(err=>console.warn('DailyFuel service worker registration failed:',err));
+    });
+  }
+})();
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  $('#installPwaBtn').textContent='📲 Install Web App Now';
+});
+
+$('#enableWebNotifsBtn').onclick=async()=>{
+  if(!('Notification' in window))return toast('Browser notifications not supported here—use Phone Alarm (.ics)');
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){
+    state.alerts.waterEnabled=true;
+    state.alerts.walkEnabled=true;
+    save();renderAlertsUI();
+    showInteractivePing('water');
+  }else{
+    toast('Notifications blocked—use "Add Phone Alarm (.ics)" for native phone reminders');
+  }
+};
+
+$('#testAlertBtn').onclick=()=>showInteractivePing();
+
+function renderAlertsUI(){
+  $('#waterAlertToggle').checked=!!state.alerts.waterEnabled;
+  $('#waterIntervalSelect').value=String(state.alerts.waterMins||90);
+  $('#walkAlertToggle').checked=!!state.alerts.walkEnabled;
+  $('#walkAlertTime').value=state.alerts.walkTime||'17:30';
+}
+$('#waterAlertToggle').onchange=e=>{state.alerts.waterEnabled=e.target.checked;state.alerts.lastWaterPing=Date.now();save()};
+$('#waterIntervalSelect').onchange=e=>{state.alerts.waterMins=+e.target.value;save()};
+$('#walkAlertToggle').onchange=e=>{state.alerts.walkEnabled=e.target.checked;save()};
+$('#walkAlertTime').onchange=e=>{state.alerts.walkTime=e.target.value;save()};
+
+setInterval(()=>{
+  const now=Date.now();
+  if(state.alerts.waterEnabled){
+    const ms=(state.alerts.waterMins||90)*60*1000;
+    if(now-(state.alerts.lastWaterPing||0)>=ms){
+      state.alerts.lastWaterPing=now;
+      save();
+      showInteractivePing('water');
+    }
+  }
+  if(state.alerts.walkEnabled&&state.alerts.walkTime){
+    const d=new Date(),hhmm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    if(hhmm===state.alerts.walkTime&&state.alerts.lastWalkDate!==todayKey()){
+      state.alerts.lastWalkDate=todayKey();
+      save();
+      showInteractivePing('walk');
+    }
+  }
+},30000);
+
+function downloadCalendarAlarm(type){
+  const pad=n=>String(n).padStart(2,'0');
+  const d=new Date();
+  const ymd=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  let events=[];
+  if(type==='water'){
+    events=[{summary:'💧 DailyFuel Water Break',hour:10,min:0,desc:'Your cells are calling—drink 250 ml water & log in DailyFuel!'}];
+  }else if(type==='walk'){
+    const [hh,mm]=(state.alerts.walkTime||'17:30').split(':').map(Number);
+    events=[{summary:'🚶 DailyFuel Walk & Step Check-in',hour:hh,min:mm,desc:'Your shoes miss you! Open DailyFuel to track your daily steps.'}];
+  }else{
+    events=SLOTS.map(s=>({summary:`🍽 DailyFuel: ${s.name}`,hour:s.startHour,min:0,desc:`Time for ${s.name} (~${Math.round(state.goal*s.share)} kcal budget). Begin with what you eat!`}));
+  }
+  const vevents=events.map((ev,i)=>[
+    'BEGIN:VEVENT',
+    `UID:dailyfuel-${type}-${i}-${Date.now()}@dailyfuel.app`,
+    `DTSTAMP:${ymd}T000000Z`,
+    `DTSTART:${ymd}T${pad(ev.hour)}${pad(ev.min)}00`,
+    `DTEND:${ymd}T${pad(ev.hour)}${pad(Math.min(59,ev.min+30))}00`,
+    'RRULE:FREQ=DAILY',
+    `SUMMARY:${ev.summary}`,
+    `DESCRIPTION:${ev.desc}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${ev.summary}`,
+    'TRIGGER:-PT0M',
+    'END:VALARM',
+    'END:VEVENT'
+  ].join('\r\n')).join('\r\n');
+
+  const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//DailyFuel//Nutrition Companion//EN\r\n${vevents}\r\nEND:VCALENDAR`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  a.download=`dailyfuel-${type}-alarm.ics`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Calendar alarm (.ics) downloaded—open it to add to your phone calendar!');
+}
+document.querySelectorAll('[data-ics-type]').forEach(b=>b.onclick=()=>downloadCalendarAlarm(b.dataset.icsType));
+
+async function checkForGitHubUpdates(silent=true){
+  let foundUpdate=false,remoteLabel='',downloadUrl='';
+  try{
+    if(location.protocol.startsWith('http')){
+      const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});
+      if(res.ok){
+        const data=await res.json();
+        if(data.version&&data.version!==APP_VERSION){
+          foundUpdate=true;
+          remoteLabel='v'+data.version;
+          downloadUrl=data.downloadUrl||location.href;
+        }
+      }
+    }
+    let repo=(state.ghRepo||'').trim();
+    if(!repo&&location.hostname.endsWith('.github.io')){
+      const owner=location.hostname.split('.')[0];
+      const pathPart=location.pathname.split('/').filter(Boolean)[0];
+      if(owner&&pathPart)repo=`${owner}/${pathPart}`;
+    }
+    if(!foundUpdate&&repo&&repo.includes('/')){
+      const ghRes=await fetch(`https://api.github.com/repos/${repo}/commits?per_page=1`,{cache:'no-store'});
+      if(ghRes.ok){
+        const commits=await ghRes.json();
+        const sha=commits[0]?.sha?.slice(0,7);
+        const savedSha=localStorage.getItem('dailyfuel-gh-sha');
+        if(sha&&savedSha&&sha!==savedSha){
+          foundUpdate=true;
+          remoteLabel=`GitHub build (${sha})`;
+          downloadUrl=`https://github.com/${repo}`;
+        }else if(sha&&!savedSha){
+          localStorage.setItem('dailyfuel-gh-sha',sha);
+        }
+      }
+    }
+  }catch(e){}
+
+  if(foundUpdate){
+    state.latestRemoteVersion=remoteLabel;
+    state.remoteUpdateUrl=downloadUrl;
+    save();
+    $('#bannerTitle').textContent=`✨ Update Available (${remoteLabel}) on GitHub!`;
+    $('#bannerSub').textContent='Tap here to go to Settings and update to the newest DailyFuel version.';
+    $('#updateBanner').classList.add('show');
+    $('#updateBox').classList.add('highlight');
+    $('#updateStatus').innerHTML=`<b>New update detected (${remoteLabel})!</b> Click below to pull the latest version while keeping all your saved logs.`;
+    $('#checkUpdateBtn').textContent=`⬆ Update to ${remoteLabel}`;
+  }else if(!silent){
+    toast(`You are on the latest version (v${APP_VERSION})`);
+  }
+  return foundUpdate;
+}
+
+$('#updateBanner').onclick=()=>{
+  showView('settingsView');
+  setTimeout(()=>$('#updateSectionCard').scrollIntoView({behavior:'smooth'}),120);
+};
+
+function autoProportion(kcal){
+  state.goal=Math.round(kcal);
+  state.proteinGoal=Math.round((kcal*0.32)/4);
+  state.carbsGoal=Math.round((kcal*0.44)/4);
+  state.fatGoal=Math.round((kcal*0.24)/9);
+  state.fiberGoal=Math.round((kcal/1000)*20);
+  state.waterGoal=kcal>=2000?3000:2500;
+}
+
+function getScaledMealItems(meal){
+  const slotObj=SLOTS.find(s=>s.name===meal.slot)||SLOTS[0];
+  const targetSlotKcal=state.goal*slotObj.share;
+  const baseKcal=meal.items.reduce((sum,[name,qty])=>{
+    const f=foods.find(x=>x.name===name);
+    return sum+(f?f.kcal*qty:0);
+  },0)||1;
+  const factor=targetSlotKcal/baseKcal;
+  return meal.items.map(([name,baseQty],idx)=>{
+    const f=foods.find(x=>x.name===name);
+    const scaled=idx===0?Math.max(0.5,Math.round(baseQty*factor*2)/2):Math.max(0.5,Math.round(baseQty*(factor>1.35?1.5:1)*2)/2);
+    return {food:f,qty:scaled};
+  }).filter(x=>x.food);
+}
+
+function getSlotSuggestion(slotName){
+  const matching=meals.filter(m=>{
+    if(m.slot!==slotName)return false;
+    if(state.dietFilter==='all')return true;
+    if(state.dietFilter==='veg')return m.diet==='veg';
+    if(state.dietFilter==='egg')return m.diet==='veg'||m.diet==='egg';
+    return true;
+  });
+  return matching[0]||meals.find(m=>m.slot===slotName)||null;
+}
+
+function totals(){
+  return state.logs.reduce((a,x)=>{
+    a.kcal+=x.kcal*x.qty;a.p+=x.p*x.qty;a.c+=x.c*x.qty;a.f+=x.f*x.qty;a.fi+=x.fi*x.qty;return a;
+  },{kcal:0,p:0,c:0,f:0,fi:0});
+}
+
+function render(){
+  const t=totals(),pct=Math.min(100,(t.kcal/state.goal)*100);
+  $('#calRing').style.setProperty('--progress',pct+'%');
+  $('#calEaten').textContent=Math.round(t.kcal);
+  $('#calRemain').textContent=Math.max(0,Math.round(state.goal-t.kcal)).toLocaleString();
+  $('#calTargetText').textContent=state.goal.toLocaleString();
+  $('#challengeBadge').textContent=state.goal.toLocaleString()+' kcal Mode';
+  $('#autoSummaryText').textContent=`Calibrated for ${state.goal.toLocaleString()} kcal across all 5 meal periods`;
+  $('#penInput').value=state.goal;
+
+  document.querySelectorAll('[data-challenge]').forEach(b=>b.classList.toggle('active',+b.dataset.challenge===state.goal));
+  document.querySelectorAll('#dietFilters [data-diet]').forEach(c=>c.classList.toggle('active',c.dataset.diet===state.dietFilter));
+
+  [['p',t.p,state.proteinGoal],['c',t.c,state.carbsGoal],['f',t.f,state.fatGoal],['fi',t.fi,state.fiberGoal]].forEach(([id,v,g])=>{
+    $('#'+id+'Val').textContent=Math.round(v);
+    $('#'+id+'Goal').textContent=g;
+    $('#'+id+'Bar').style.width=Math.min(100,(v/g)*100)+'%';
+  });
+
+  $('#mealTimeline').innerHTML=SLOTS.map(s=>{
+    const items=state.logs.map((x,idx)=>({...x,idx})).filter(x=>x.slot===s.name);
+    const slotKcal=Math.round(items.reduce((sum,x)=>sum+x.kcal*x.qty,0));
+    const slotTarget=Math.round(state.goal*s.share);
+    const slotPct=Math.min(100,(slotKcal/(slotTarget||1))*100);
+
+    const sug=getSlotSuggestion(s.name);
+    const sugIdx=sug?meals.indexOf(sug):-1;
+    const sugScaled=sug?getScaledMealItems(sug):[];
+    const sugKcal=Math.round(sugScaled.reduce((sum,x)=>sum+x.food.kcal*x.qty,0));
+
+    return `<div class="slot-card">
+      <div class="slot-top">
+        <div class="slot-title">
+          <div class="slot-ico">${s.ico}</div>
+          <div>
+            <h3>${s.name}</h3>
+            <span class="slot-duration">🕒 ${s.time} · ${s.duration}</span>
+            <span class="slot-budget"><b>${slotKcal}</b> / ~${slotTarget} kcal budget (${Math.round(s.share*100)}% of day)</span>
+          </div>
+        </div>
+        <button type="button" class="secondary" data-add-slot="${s.name}">＋ Add Meal</button>
+      </div>
+      <div class="slot-bar"><i style="width:${slotPct}%"></i></div>
+      ${sug?`<div class="slot-suggestion">
+        <div class="slot-sug-info">
+          <small>Suggested ${s.name} · ~${sugKcal} kcal</small>
+          <b>${sug.emoji} ${sug.name}</b>
+          <span>${sugScaled.map(x=>`${x.qty}× ${x.food.name}`).join(' · ')}</span>
+        </div>
+        <div class="slot-sug-btns">
+          <button type="button" class="secondary" data-meal="${sugIdx}">Log +</button>
+          <button type="button" class="primary" data-customize-meal="${sugIdx}">Customize</button>
+        </div>
+      </div>`:''}
+      ${items.length?`<div class="slot-items">${items.map(x=>`
+        <div class="slot-item">
+          <span><b>${x.name}</b><small>${x.portion}</small></span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span class="qty-step">
+              <button type="button" data-log-step="${x.idx}" data-delta="-0.5">−</button>
+              <span>${x.qty}×</span>
+              <button type="button" data-log-step="${x.idx}" data-delta="0.5">＋</button>
+            </span>
+            <b style="min-width:52px;text-align:right">${Math.round(x.kcal*x.qty)} kcal</b>
+            <button type="button" class="remove" data-remove="${x.idx}">×</button>
+          </span>
+        </div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const wPct=Math.min(100,Math.round((state.water/(state.waterGoal||1))*100));
+  const wRem=Math.max(0,state.waterGoal-state.water);
+  $('#waterText').textContent=(state.water/1000).toFixed(2)+' L';
+  $('#waterGoalText').textContent=(state.waterGoal/1000).toFixed(1);
+  $('#waterPct').textContent=wPct;
+  $('#waterBar').style.width=wPct+'%';
+  $('#waterGlasses').textContent=`${Math.round(state.water/250*10)/10} glasses · ${wRem>0?wRem.toLocaleString()+' ml left':'Goal reached! 🎉'}`;
+  $('#waterHistoryPills').innerHTML=state.waterLogs.slice(-5).map(w=>`<span class="water-pill">+${w.ml} ml · ${w.time}</span>`).join('');
+
+  $('#entries').innerHTML=state.logs.length?state.logs.map((x,i)=>`
+    <div class="entry">
+      <div><b>${x.name}</b> <span class="tag">${x.slot}</span><small>${x.portion} · ${Math.round(x.grams*x.qty)} g</small></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="qty-step">
+          <button type="button" data-log-step="${i}" data-delta="-0.5">−</button>
+          <span>${x.qty}×</span>
+          <button type="button" data-log-step="${i}" data-delta="0.5">＋</button>
+        </span>
+        <strong style="min-width:52px;text-align:right">${Math.round(x.kcal*x.qty)} kcal</strong>
+        <button type="button" class="remove" data-remove="${i}">×</button>
+      </div>
+    </div>`).join(''):'<div class="empty">No food logged yet.</div>';
+  $('#entryCount').textContent=state.logs.length+' entries';
+
+  const pSteps=getTodayPhoneSteps();
+  $('#liveSteps').textContent=pSteps.toLocaleString();
+  $('#liveDist').textContent=(pSteps*0.00076).toFixed(2)+' km';
+  $('#liveWalkMins').textContent=Math.round(pSteps/100)+' min';
+  $('#homePhoneStepSummary').textContent=`${pSteps.toLocaleString()} steps saved from phone today (${(pSteps*0.00076).toFixed(2)} km) · Auto-persists locally.`;
+
+  $('#recentActivity').innerHTML=state.activities.slice(-3).reverse().map(a=>`
+    <div class="mini"><span>${a.type} · ${a.mins} min ${a.steps?'· '+a.steps.toLocaleString()+' steps':''}</span><b>${a.date}</b></div>`).join('')||'<div class="empty">No manual workouts logged yet.</div>';
+  $('#activityHistory').innerHTML=state.activities.slice(-6).reverse().map(a=>`
+    <div class="mini"><span>${a.type} · ${a.mins} min ${a.steps?'· '+a.steps.toLocaleString()+' steps':''}</span><b>${a.date}</b></div>`).join('');
+
+  calculateBodyPlan();
+  renderAdvisor(t);
+  renderCharts();
+  renderCalendar();
+}
+
+function renderAdvisor(t){
+  const rem=Math.max(0,Math.round(state.goal-t.kcal));
+  const idliCount=Math.max(2,Math.min(5,Math.round((state.goal*0.25-195)/65)||3));
+  const riceGrams=Math.max(100,Math.min(250,Math.round(((state.goal*0.30)*0.55)/1.3)));
+  $('#portionAdvisor').innerHTML=`
+    <b>Calorie-Automated Portion Guide (Target: ${state.goal.toLocaleString()} kcal · ${rem} kcal left):</b><br>
+    • <b>Breakfast (~${Math.round(state.goal*0.25)} kcal):</b> ${idliCount} idlis (${idliCount*40} g) + 2 tbsp peanut chutney (30 g) + 1 cup sambar.<br>
+    • <b>Lunch (~${Math.round(state.goal*0.30)} kcal):</b> ${riceGrams} g cooked rice (or ${state.goal>=1900?3:2} phulkas) + 1 katori dal/curry + 1 bowl cucumber salad (120 g).`;
+}
+
+function renderFoodList(){
+  const q=$('#foodSearch').value.trim().toLowerCase();
+  const list=foods.filter(f=>{
+    const dOk=state.dietFilter==='all'||f.diet===state.dietFilter||(state.dietFilter==='egg'&&f.diet==='veg');
+    return dOk&&(!q||f.name.toLowerCase().includes(q));
+  });
+  $('#foodResults').innerHTML=list.map(f=>`
+    <button type="button" class="food-result" data-stage="${f.name}">
+      <span><b>${f.name}</b><span class="tag">${f.diet}</span><small>${f.portion} · P ${f.p}g · C ${f.c}g · Fi ${f.fi}g</small></span>
+      <strong>${f.kcal} kcal +</strong>
+    </button>`).join('');
+}
+
+function renderTray(){
+  const totalItems=tray.length;
+  const totalsTray=tray.reduce((s,x)=>{
+    s.kcal+=x.kcal*x.qty;s.p+=x.p*x.qty;s.c+=x.c*x.qty;s.f+=x.f*x.qty;return s;
+  },{kcal:0,p:0,c:0,f:0});
+
+  $('#trayCount').textContent=totalItems;
+  $('#trayKcal').textContent=`${Math.round(totalsTray.kcal)} kcal · P ${Math.round(totalsTray.p)}g · C ${Math.round(totalsTray.c)}g · F ${Math.round(totalsTray.f)}g`;
+
+  $('#trayList').innerHTML=tray.length?tray.map((x,i)=>`
+    <div class="tray-item">
+      <div class="tray-item-info">
+        <b>${x.name}</b>
+        <small>${x.qty} × ${x.portion} (${Math.round(x.grams*x.qty)} g) · ${Math.round(x.kcal*x.qty)} kcal</small>
+      </div>
+      <div class="tray-controls">
+        <span class="qty-step">
+          <button type="button" data-tray-step="${i}" data-delta="-0.5">−</button>
+          <span>${x.qty}×</span>
+          <button type="button" data-tray-step="${i}" data-delta="0.5">＋</button>
+        </span>
+        <button type="button" class="remove" data-unstage="${i}">×</button>
+      </div>
+    </div>`).join('')
+    :'<span class="muted">Tap any dish below (or tap "Customize" on a suggested meal) to build your plate…</span>';
+}
+
+function renderCharts(){
+  const byDate={...state.phoneStepsByDate};
+  state.activities.forEach(a=>{if(a.steps>0)byDate[a.date]=Math.max(byDate[a.date]||0,a.steps);});
+  const sortedDates=Object.keys(byDate).sort().slice(-7);
+  const stepPts=sortedDates.map(d=>byDate[d]);
+  drawSpark('#stepsChart',stepPts.length?stepPts:[0,0],'#6b442a');
+
+  const wPts=state.weights.slice(-7).map(w=>w.kg);
+  drawSpark('#weightChart',wPts.length?wPts:[0,0],'#b87a4b');
+}
+
+function drawSpark(sel,vals,color){
+  const svg=$(sel),W=320,H=105,pad=16;
+  if(vals.every(v=>v===0)){
+    svg.innerHTML=`<text x="160" y="56" text-anchor="middle" fill="#7d6b5d" font-size="11">Log entries to view progress graph</text>`;
+    return;
+  }
+  const min=Math.min(...vals)*0.95,max=Math.max(...vals)*1.05||1;
+  const pts=vals.map((v,i)=>{
+    const x=pad+(i*(W-pad*2))/Math.max(1,vals.length-1);
+    const y=H-pad-((v-min)/(max-min||1))*(H-pad*2);
+    return [x,y,v];
+  });
+  const poly=pts.map(p=>p[0]+','+p[1]).join(' ');
+  svg.innerHTML=`<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" points="${poly}"/>`
+    +pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${color}"/><text x="${p[0]}" y="${p[1]-7}" text-anchor="middle" fill="#2c1e16" font-size="9">${p[2]}</text>`).join('');
+}
+
+function renderCalendar(){
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  const active=new Set([
+    ...state.activities.map(a=>a.date),
+    ...Object.entries(state.phoneStepsByDate).filter(([,s])=>s>0).map(([dt])=>dt)
+  ]);
+  $('#activityCalendar').innerHTML=['S','M','T','W','T','F','S'].map(x=>`<div class="day" style="background:var(--surface2);color:var(--muted)">${x}</div>`).join('')
+    +Array(first).fill('<div></div>').join('')
+    +Array.from({length:days},(_,i)=>{
+      const day=i+1,key=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      return `<div class="day ${active.has(key)?'marked':''}"><b>${day}</b>${active.has(key)?'●':''}</div>`;
+    }).join('');
+}
+
+$('#penToggle').onclick=()=>$('#penPopover').classList.toggle('open');
+$('#penSave').onclick=()=>{
+  const v=Number($('#penInput').value);
+  if(v>=800&&v<=5000){
+    autoProportion(v);
+    save();fillSettings();render();
+    $('#penPopover').classList.remove('open');
+    toast(`Calibrated for ${v} kcal: macros & meal portions updated!`);
+  }
+};
+
+document.querySelectorAll('[data-challenge]').forEach(b=>b.onclick=()=>{
+  autoProportion(+b.dataset.challenge);
+  save();fillSettings();render();
+  toast(`${b.dataset.challenge} kcal challenge active`);
+});
+
+$('#autoFitTray').onclick=()=>{
+  if(!tray.length)return toast('Add dishes to tray first');
+  const slotName=$('#slotSelect').value;
+  const slotObj=SLOTS.find(s=>s.name===slotName)||SLOTS[0];
+  const targetKcal=state.goal*slotObj.share;
+  const currentKcal=tray.reduce((s,x)=>s+x.kcal*x.qty,0)||1;
+  const factor=targetKcal/currentKcal;
+  tray.forEach((item,idx)=>{
+    if(idx===0||tray.length===1){
+      item.qty=Math.max(0.5,Math.round(item.qty*factor*2)/2);
+    }else{
+      item.qty=Math.max(0.5,Math.round(item.qty*(factor>1.3?1.5:1)*2)/2);
+    }
+  });
+  renderTray();
+  toast(`Scaled tray to fit ${slotName} (~${Math.round(targetKcal)} kcal)`);
+};
+
+$('#dietFilters').onclick=e=>{
+  const b=e.target.closest('[data-diet]');if(!b)return;
+  state.dietFilter=b.dataset.diet;
+  save();
+  renderFoodList();
+  render();
+};
+
+$('#toggleSearchDrawer').onclick=()=>{
+  const open=$('#searchDrawer').classList.toggle('open');
+  $('#drawerArrow').textContent=open?'▼':'▶';
+};
+
+$('#foodSearch').oninput=renderFoodList;
+$('#foodResults').onclick=e=>{
+  const b=e.target.closest('[data-stage]');if(!b)return;
+  const f=foods.find(x=>x.name===b.dataset.stage);
+  const existing=tray.find(x=>x.name===f.name);
+  if(existing)existing.qty+=0.5;else tray.push({...f,qty:1});
+  renderTray();
+  toast(`${f.name} added to tray`);
+};
+
+$('#trayList').onclick=e=>{
+  const stepBtn=e.target.closest('[data-tray-step]');
+  if(stepBtn){
+    const idx=+stepBtn.dataset.trayStep,delta=+stepBtn.dataset.delta;
+    tray[idx].qty=Math.max(0.5,+(tray[idx].qty+delta).toFixed(1));
+    renderTray();
+    return;
+  }
+  const b=e.target.closest('[data-unstage]');
+  if(b){tray.splice(+b.dataset.unstage,1);renderTray();}
+};
+
+$('#clearTray').onclick=()=>{tray=[];renderTray()};
+
+$('#commitTray').onclick=()=>{
+  if(!tray.length)return toast('Add dishes to tray first');
+  const slot=$('#slotSelect').value;
+  tray.forEach(item=>state.logs.push({...item,slot}));
+  tray=[];save();renderTray();render();toast('Logged to '+slot);
+};
+
+document.body.addEventListener('click',e=>{
+  const logStep=e.target.closest('[data-log-step]');
+  if(logStep){
+    const idx=+logStep.dataset.logStep,delta=+logStep.dataset.delta;
+    const next=+(state.logs[idx].qty+delta).toFixed(1);
+    if(next<=0)state.logs.splice(idx,1);else state.logs[idx].qty=next;
+    save();render();return;
+  }
+  const rem=e.target.closest('[data-remove]');
+  if(rem){state.logs.splice(+rem.dataset.remove,1);save();render();return;}
+  const slotBtn=e.target.closest('[data-add-slot]');
+  if(slotBtn){$('#slotSelect').value=slotBtn.dataset.addSlot;showView('foodView');return;}
+  const mealBtn=e.target.closest('[data-meal]');
+  if(mealBtn){
+    const m=meals[+mealBtn.dataset.meal];
+    getScaledMealItems(m).forEach(({food,qty})=>state.logs.push({...food,qty,slot:m.slot}));
+    save();render();toast(`Logged ${m.name} (scaled for ${state.goal} kcal)`);return;
+  }
+  const custBtn=e.target.closest('[data-customize-meal]');
+  if(custBtn){
+    const m=meals[+custBtn.dataset.customizeMeal];
+    tray=getScaledMealItems(m).map(({food,qty})=>({...food,qty}));
+    $('#slotSelect').value=m.slot;
+    renderTray();
+    showView('foodView');
+    toast(`Loaded "${m.name}" into tray—adjust quantities or add any dish!`);
+  }
+});
+
+function logWaterAmount(ml){
+  if(!ml||ml<=0)return;
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  state.water+=ml;
+  state.waterLogs.push({ml,time:now});
+  save();render();
+  toast(`+${ml} ml logged`);
+}
+$('#waterPresets').onclick=e=>{
+  const b=e.target.closest('[data-water]');
+  if(b)logWaterAmount(+b.dataset.water);
+};
+$('#addCustomWater').onclick=()=>{
+  const inp=$('#customWaterInput');
+  const val=Number(inp.value);
+  if(val>=10&&val<=5000){logWaterAmount(val);inp.value='';}
+  else toast('Enter amount between 10 and 5000 ml');
+};
+$('#undoWater').onclick=()=>{
+  if(!state.waterLogs.length)return toast('Nothing to undo');
+  const last=state.waterLogs.pop();
+  state.water=Math.max(0,state.water-last.ml);
+  save();render();
+  toast(`Removed ${last.ml} ml`);
+};
+$('#resetWater').onclick=()=>{state.water=0;state.waterLogs=[];save();render();toast('Water log cleared')};
+$('#editWaterGoalBtn').onclick=()=>{
+  const v=Number(prompt('Set daily water goal in ml',state.waterGoal));
+  if(v>=500&&v<=10000){state.waterGoal=v;save();fillSettings();render();toast(`Water goal set to ${(v/1000).toFixed(1)} L`);}
+};
+
+async function startPhoneSensor(silent=false){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      const res=await DeviceMotionEvent.requestPermission();
+      if(res!=='granted'){if(!silent)toast('Motion sensor permission denied');return;}
+    }
+    sensorActive=true;
+    state.sensorAutoConnect=true;
+    save();
+    window.addEventListener('devicemotion',onMotion);
+    if('wakeLock' in navigator){try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+    $('#toggleSensor').textContent='Connected ●';
+    $('#sensorStatus').textContent='Connected · Counting & saving phone steps automatically';
+    if(!silent)toast('Phone step tracker connected & auto-saving!');
+  }catch(e){
+    if(!silent)toast('Motion sensor requires HTTPS on mobile');
+  }
+}
+
+function stopPhoneSensor(){
+  sensorActive=false;
+  state.sensorAutoConnect=false;
+  save();
+  window.removeEventListener('devicemotion',onMotion);
+  if(wakeLock){try{wakeLock.release();wakeLock=null;}catch(e){}}
+  $('#toggleSensor').textContent='Connect Phone';
+  $('#sensorStatus').textContent='Paused · Saved steps remain stored locally';
+  toast('Phone sensor disconnected');
+}
+
+$('#toggleSensor').onclick=()=>{if(sensorActive)stopPhoneSensor();else startPhoneSensor(false);};
+
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a)return;
+  const mag=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);
+  const now=Date.now();
+  if(mag>13.2&&now-lastPeak>340){
+    lastPeak=now;
+    const next=getTodayPhoneSteps()+1;
+    setTodayPhoneSteps(next);
+    save();
+    $('#liveSteps').textContent=next.toLocaleString();
+    $('#liveDist').textContent=(next*0.00076).toFixed(2)+' km';
+    $('#liveWalkMins').textContent=Math.round(next/100)+' min';
+    $('#homePhoneStepSummary').textContent=`${next.toLocaleString()} steps saved from phone today (${(next*0.00076).toFixed(2)} km) · Auto-persists locally.`;
+  }
+}
+
+$('#syncPhoneToLog').onclick=()=>{
+  const steps=getTodayPhoneSteps();
+  if(steps<=0)return toast('No phone steps recorded yet today');
+  const date=todayKey();
+  const idx=state.activities.findIndex(a=>a.date===date&&a.type==='Phone Step Sync');
+  const entry={type:'Phone Step Sync',mins:Math.max(1,Math.round(steps/100)),steps,date};
+  if(idx>=0)state.activities[idx]=entry;else state.activities.push(entry);
+  save();render();
+  toast(`Synced ${steps.toLocaleString()} phone steps to activity history!`);
+};
+
+$('#importHealthCsv').onclick=()=>$('#csvFileInput').click();
+$('#csvFileInput').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const text=await file.text();
+  const lines=text.split(/\r?\n/).filter(Boolean);
+  let imported=0;
+  lines.forEach(line=>{
+    const mDate=line.match(/(20\d{2}-\d{2}-\d{2})/);
+    const nums=line.match(/\b\d{3,6}\b/g);
+    if(mDate&&nums){
+      const steps=Math.max(...nums.map(Number));
+      if(steps>0){
+        state.phoneStepsByDate[mDate[1]]=Math.max(state.phoneStepsByDate[mDate[1]]||0,steps);
+        imported++;
+      }
+    }
+  });
+  save();render();
+  toast(imported?`Imported ${imported} days of phone steps!`:'No valid date+steps rows found in CSV');
+  e.target.value='';
+};
+
+$('#activityForm').onsubmit=e=>{
+  e.preventDefault();
+  const date=todayKey();
+  const mins=+$('#activityMins').value;
+  const steps=+$('#stepsInput').value||0;
+  const kg=parseFloat($('#weightInput').value);
+  state.activities.push({type:$('#activityType').value,mins,steps,date});
+  if(kg>0){
+    state.weights.push({kg,date});
+    state.body.weightKg=kg;
+    $('#bodyWeight').value=kg;
+  }
+  save();render();e.target.reset();toast('Entry saved & progress rate updated');
+};
+
+async function triggerInstall(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const {outcome}=await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    if(outcome==='accepted')toast('Installing DailyFuel Web App...');
+  }else{
+    showView('settingsView');
+    setTimeout(()=>$('#updateSectionCard').scrollIntoView({behavior:'smooth'}),120);
+    toast('Follow the GitHub Pages / PWABuilder steps below to install or build an Android APK');
+  }
+}
+$('#topInstallBtn').onclick=triggerInstall;
+$('#installPwaBtn').onclick=triggerInstall;
+
+function triggerDownload(filename,content,mime){
+  const blob=new Blob([content],{type:mime});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$('#downloadAppBtn').onclick=()=>{
+  const fullHtml='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  triggerDownload('index.html',fullHtml,'text/html;charset=utf-8');
+  toast('Downloaded index.html!');
+};
+
+
+
+$('#ghRepoInput').value=state.ghRepo||'';
+$('#ghRepoInput').onchange=e=>{state.ghRepo=e.target.value.trim();save();checkForGitHubUpdates(false);};
+
+$('#checkUpdateBtn').onclick=async()=>{
+  const btn=$('#checkUpdateBtn');
+  btn.textContent='Checking GitHub...';
+  btn.disabled=true;
+  const hasNew=await checkForGitHubUpdates(true);
+  try{
+    if('caches' in window){
+      const keys=await caches.keys();
+      await Promise.all(keys.map(k=>caches.delete(k)));
+    }
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.update()));
+    }
+  }catch(e){}
+  btn.disabled=false;
+  if(hasNew&&state.remoteUpdateUrl){
+    btn.textContent='Reloading Latest Version...';
+    toast(`Updating to ${state.latestRemoteVersion}...`);
+    setTimeout(()=>{
+      if(state.remoteUpdateUrl.startsWith('https://github.com/'))window.open(state.remoteUpdateUrl,'_blank');
+      else location.reload();
+    },700);
+  }else{
+    btn.textContent='Check & Update Now';
+    $('#updateStatus').innerHTML=`Checked GitHub · Running latest <b>v${APP_VERSION}</b> (${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}). All saved data intact.`;
+    toast(`DailyFuel v${APP_VERSION} is up to date!`);
+  }
+};
+
+function fillSettings(){
+  [['goalInput','goal'],['proteinInput','proteinGoal'],['carbsInput','carbsGoal'],['fatInput','fatGoal'],['fiberInput','fiberGoal'],['waterGoalInput','waterGoal']].forEach(([id,k])=>$('#'+id).value=state[k]);
+}
+$('#settingsForm').onsubmit=e=>{
+  e.preventDefault();
+  [['goalInput','goal'],['proteinInput','proteinGoal'],['carbsInput','carbsGoal'],['fatInput','fatGoal'],['fiberInput','fiberGoal'],['waterGoalInput','waterGoal']].forEach(([id,k])=>state[k]=+$('#'+id).value);
+  save();render();toast('Targets updated');
+};
+$('#exportBtn').onclick=()=>{
+  triggerDownload('dailyfuel-backup.json',JSON.stringify(state,null,2),'application/json');
+};
+$('#clearBtn').onclick=()=>{
+  if(confirm('Delete all DailyFuel data saved in this browser?')){localStorage.removeItem('dailyfuel-v16');location.reload();}
+};
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showView(b.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
+
+$('#todayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+renderQuote();
+renderProfile();
+renderAlertsUI();
+bindBodyInputs();
+fillSettings();
+renderFoodList();
+renderTray();
+render();
+if(state.sensorAutoConnect)startPhoneSensor(true);
+checkForGitHubUpdates(true);
+if(state.profile.onboarded){
+  setTimeout(()=>showInteractivePing(),1400);
+}
+</script>
+</body>
+</html>
