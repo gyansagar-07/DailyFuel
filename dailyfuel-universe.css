@@ -74,13 +74,74 @@ body.df-universe-hollywood .df-progress i{background:linear-gradient(90deg,#a88b
 body.df-universe-hollywood .df-chat-bubble.coach{border-left:3px solid #a88b52}
 body.df-universe-minecraft .df-chat-bubble.coach,body.df-universe-avengers .df-chat-bubble.coach,body.df-universe-tfi .df-chat-bubble.coach,body.df-universe-hollywood .df-chat-bubble.coach{background:var(--surface);color:var(--ink)}
 
-/* Header universe switcher: always visible, compact and usable on mobile. */
-.top-universe-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
-.top-universe-bar>label{font-size:9px;letter-spacing:.12em;font-weight:900;color:var(--muted)}
-.top-universe-bar select{min-width:128px;max-width:100%;border:1px solid var(--accent2);border-radius:10px;padding:8px 10px;background:var(--surface2);color:var(--ink);font-size:12px;font-weight:800}
-.top-universe-characters{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
-.character-label{font-size:8px;font-weight:900;letter-spacing:.1em;color:var(--muted);white-space:nowrap;margin-right:2px}
-.theme-character{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);background:var(--surface2);border-radius:99px;padding:4px 7px;color:var(--ink);white-space:nowrap}
-.theme-character i{font-style:normal;font-size:14px;line-height:1}
-.theme-character b{font-size:9px;font-weight:800}
-@media(max-width:520px){.top-universe-bar{gap:7px}.top-universe-characters{flex-basis:100%;order:3}.top-universe-bar select{flex:1}}
+
+/* Compact half-moon universe picker */
+.df-theme-menu-wrap{position:relative;display:inline-flex;flex:none}
+.df-theme-menu-trigger{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .2s,background .2s}
+.df-theme-menu-trigger:hover{transform:rotate(-12deg) scale(1.06)}
+.df-theme-menu-trigger[data-theme="avengers"]{color:#d6a84d}
+.df-theme-menu-trigger[data-theme="tfi"]{color:#e07837}
+.df-theme-menu-trigger[data-theme="hollywood"]{color:#d4bd82}
+.df-theme-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:120;width:min(310px,calc(100vw - 30px));padding:13px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.24);animation:dfThemeMenuIn .18s ease-out}
+.df-theme-menu[hidden]{display:none}
+.df-theme-menu-heading{display:grid;gap:3px;margin-bottom:10px;color:var(--ink)}
+.df-theme-menu-heading b{font-size:13px}.df-theme-menu-heading small{font-size:10px;color:var(--muted)}
+.df-theme-menu .df-theme-grid{grid-template-columns:1fr 1fr}
+.df-theme-menu .df-theme-choice{min-height:58px;padding:9px}
+@keyframes dfThemeMenuIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Tiny theme companion that walks down the screen as the page scrolls */
+.df-scroll-buddy{position:fixed;right:7px;top:35%;z-index:65;width:48px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.16));transition:top .24s cubic-bezier(.2,.8,.2,1)}
+.df-buddy-theme{font-size:22px;line-height:1.1;animation:dfBuddyFloat 2.4s ease-in-out infinite}
+.df-buddy-name{font-size:8px;font-weight:900;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 5px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.df-stickman{position:relative;width:34px;height:45px;margin-top:2px;animation:dfBuddyBob .42s ease-in-out infinite alternate}
+.df-stickman i{position:absolute;display:block;background:var(--accent);border-radius:99px}
+.df-stick-head{width:11px;height:11px;border:2px solid var(--accent);background:var(--surface)!important;left:11px;top:0}
+.df-stick-body{width:3px;height:19px;left:15px;top:12px}
+.df-stick-arm{height:3px;width:15px;top:17px;transform-origin:2px 50%}
+.df-stick-arm-left{left:2px;transform:rotate(28deg);animation:dfArmLeft .42s ease-in-out infinite alternate}
+.df-stick-arm-right{left:16px;transform:rotate(-28deg);animation:dfArmRight .42s ease-in-out infinite alternate}
+.df-stick-leg{height:3px;width:17px;top:29px;transform-origin:2px 50%}
+.df-stick-leg-left{left:14px;transform:rotate(48deg);animation:dfLegLeft .42s ease-in-out infinite alternate}
+.df-stick-leg-right{left:14px;transform:rotate(-48deg);animation:dfLegRight .42s ease-in-out infinite alternate}
+@keyframes dfBuddyFloat{50%{transform:translateY(-4px) rotate(5deg)}}
+@keyframes dfBuddyBob{to{transform:translateY(2px)}}
+@keyframes dfArmLeft{to{transform:rotate(-25deg)}}@keyframes dfArmRight{to{transform:rotate(25deg)}}
+@keyframes dfLegLeft{to{transform:rotate(-28deg)}}@keyframes dfLegRight{to{transform:rotate(28deg)}}
+
+/* Animated overhead meal plate */
+.df-meal-plate-modal{position:fixed;inset:0;z-index:150;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.df-meal-plate-modal.show{display:flex}
+.df-meal-plate-backdrop{position:absolute;inset:0;background:rgba(5,12,9,.72);backdrop-filter:blur(9px);animation:dfPlateFade .22s ease}
+.df-meal-plate-sheet{position:relative;width:min(620px,100%);max-height:min(92vh,900px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:26px 26px 18px 18px;padding:19px;box-shadow:0 28px 90px rgba(0,0,0,.38);animation:dfPlateSheetIn .34s cubic-bezier(.16,1,.3,1)}
+.df-plate-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface2);color:var(--ink);font-size:22px}
+.df-meal-plate-sheet h2{margin:4px 42px 3px 0;font-size:23px;letter-spacing:-.04em}
+.df-overhead-scene{height:270px;display:grid;place-items:center;position:relative;overflow:hidden;margin:5px auto 9px;max-width:440px}
+.df-overhead-plate{position:relative;width:min(66vw,245px);height:min(66vw,245px);max-width:245px;max-height:245px;border-radius:50%;background:radial-gradient(circle,#fff 0 58%,#f3f0e9 59% 64%,#d7d1c5 65% 67%,#fff 68%);border:8px solid #e8e4dc;box-shadow:0 13px 24px rgba(0,0,0,.18),inset 0 0 0 2px rgba(110,98,78,.13);transform:scale(.78);opacity:.5}
+.df-overhead-plate.animate{animation:dfPlateLand .5s cubic-bezier(.16,1,.3,1) forwards}
+.df-plate-rim{position:absolute;inset:13%;border:1px solid #e4dfd5;border-radius:50%}
+.df-plate-food{position:absolute;inset:10%;border-radius:50%;overflow:hidden}
+.df-plate-piece{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%) scale(.2) rotate(-35deg);opacity:0;font-size:29px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.13));animation:dfIngredientDrop .48s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--delay)}
+.df-plate-spark{position:absolute;color:var(--accent2);font-size:24px;opacity:0;animation:dfSpark .8s ease-out .45s forwards}
+.df-plate-spark-a{left:18%;top:18%}.df-plate-spark-b{right:18%;bottom:20%;animation-delay:.7s}
+.df-plate-ingredient-list{display:grid;gap:7px;margin-top:8px}
+.df-plate-ingredient{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;opacity:0;transform:translateY(-14px) scale(.97);animation:dfIngredientRow .35s ease forwards;animation-delay:var(--delay)}
+.df-plate-ingredient-icon{font-size:21px}.df-plate-ingredient>span:nth-child(2){flex:1;min-width:0}
+.df-plate-ingredient b{display:block;font-size:12px}.df-plate-ingredient small{display:block;color:var(--muted);font-size:10px}
+.df-plate-ingredient strong{font-size:11px;white-space:nowrap}
+.df-plate-nutrition{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.df-plate-nutrition>div{padding:8px 4px;text-align:center;border-radius:10px;background:var(--surface2);border:1px solid var(--line);min-width:0}
+.df-plate-nutrition b{display:block;font-size:13px}.df-plate-nutrition small{display:block;font-size:9px;color:var(--muted)}
+.df-plate-open{overflow:hidden}
+.slot-card.meal-card-interactive{cursor:pointer}
+.slot-card.meal-card-interactive .slot-suggestion{cursor:pointer}
+.slot-item.meal-logged-item{cursor:pointer}
+@keyframes dfPlateFade{from{opacity:0}to{opacity:1}}
+@keyframes dfPlateSheetIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dfPlateLand{to{transform:scale(1);opacity:1}}
+@keyframes dfIngredientDrop{0%{opacity:0;transform:translate(-50%,-170%) scale(.25) rotate(-80deg)}65%{opacity:1;transform:translate(-50%,-42%) scale(1.25) rotate(12deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes dfIngredientRow{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dfSpark{0%{opacity:0;transform:scale(.2) rotate(-30deg)}40%{opacity:1;transform:scale(1.3) rotate(15deg)}100%{opacity:.7;transform:scale(1)}}
+@media(min-width:700px){.df-meal-plate-modal{align-items:center}.df-meal-plate-sheet{border-radius:26px}}
+@media(max-width:520px){.df-scroll-buddy{right:2px;width:39px;transform:scale(.88);transform-origin:right center}.df-meal-plate-sheet{padding:16px}.df-overhead-scene{height:240px}.df-plate-nutrition{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.df-scroll-buddy,.df-stickman,.df-buddy-theme,.df-plate-piece,.df-plate-ingredient,.df-overhead-plate,.df-plate-spark{animation:none!important;transition:none!important}.df-plate-piece,.df-plate-ingredient{opacity:1;transform:translate(-50%,-50%) scale(1)}.df-overhead-plate{opacity:1;transform:scale(1)}}
