@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dailyfuel-v3-1-1';
+const CACHE_NAME = 'dailyfuel-v3-1-2';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icons/dailyfuel.svg', './dailyfuel-v3.css', './dailyfuel-v3.js', './dailyfuel-universe.css', './dailyfuel-universe.js', './family.html', './family.css', './family.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
