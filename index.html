@@ -335,7 +335,7 @@ button{cursor:pointer}
         </span>
       </button>
         <div class="df-theme-menu-wrap">
-    <button type="button" id="dfThemeMenuButton" class="df-theme-menu-trigger" aria-label="Change theme" aria-expanded="false" aria-controls="dfThemeMenu" title="Change theme">◐</button>
+    <button type="button" id="dfThemeMenuButton" class="df-theme-menu-trigger" aria-label="Change theme" aria-expanded="false" aria-controls="dfThemeMenu" title="Change theme">🌗</button>
     <div id="dfThemeMenu" class="df-theme-menu" hidden>
       <div class="df-theme-menu-heading"><b>Choose your universe</b><small>Changes the look and daily theme content.</small></div>
       <div id="dfThemeGrid" class="df-theme-grid"></div>
@@ -1164,13 +1164,17 @@ $('#settingsRemovePhoto').onclick=()=>{
   save();renderProfile();
   toast('Profile photo removed');
 };
-$('#settingsProfileForm').onsubmit=e=>{
+$('#settingsProfileForm').onsubmit=async e=>{
   e.preventDefault();
   const uname=$('#settingsUsernameInput').value.trim();
   const nick=$('#settingsNicknameInput').value.trim()||uname;
-  state.profile={...state.profile,onboarded:true,username:uname,nickname:nick};
-  save();renderProfile();
-  toast('Profile saved!');
+  const pin=$('#settingsProfilePin').value.trim();
+  if(pin&&!/^\d{4,8}$/.test(pin)){toast('Passcode must be 4–8 digits.');return;}
+  let pinHash=state.profile.pinHash||'';
+  if(pin){try{pinHash=await hashLocalPin(pin)}catch(err){toast('Passcode setup is unavailable in this browser.');return;}}
+  state.profile={...state.profile,onboarded:true,username:uname,nickname:nick,pinHash};
+  save();renderProfile();$('#settingsProfilePin').value='';
+  toast(pin?'Profile and passcode saved!':'Profile saved!');
 };
 
 // Personalized BMI, Weight-Loss Roadmap & Walking Burn Calculator
