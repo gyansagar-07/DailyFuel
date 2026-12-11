@@ -33,13 +33,14 @@ The GitHub Actions workflow deploys the repository root to GitHub Pages when cha
 - Calorie and weight-loss estimates are not a medical prescription. The coach does not apply a plan when its basic safety checks flag a high-risk goal.
 - Food estimates depend on the ingredients, brands, cooking method and measured portion.
 
-## v3.1.0 — Universe themes and family experience preview
+## v3.1.2 — Universe themes, coach chat and family experience preview
 
 - Added selectable Forest Green, Minecraft-inspired, Avengers-inspired, TFI/Telugu cinema, Hollywood-inspired, Anime-inspired and Minimal themes.
 - The selected universe controls the dashboard's daily motivation line and a matching song recommendation. TFI mode rotates short dialogue excerpts across Telugu films, with movie/character attribution and a humorous, mass or thoughtful mood label. Some universes use clearly labeled DailyFuel-original inspired lines.
 - Added saved quote favorites and a daily song card that opens a search in YouTube rather than attempting unlicensed in-app playback.
 - Added a separate mobile-first family.html experience preview with a passcode gate, today's sample meal cards, Telugu/English/Hindi voice ingredient input, rule-based sample substitutions and a grocery list.
 - Added a settings card in the main app to preview the family page and copy today's locally saved meal-plan summary.
+- Added a Coach chat interface with local answers from saved calories, protein, meal-plan and weight-goal data. It clearly identifies itself as a local guidance preview; a hosted AI service is required for open-ended AI conversation.
 
 ### Family sharing integration status
 
