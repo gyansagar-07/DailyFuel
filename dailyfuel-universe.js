@@ -139,8 +139,8 @@ function mountScrollBuddy(){
 }
 
 function inject(){
- const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q)}
- const top=$('.welcome');if(top&&!$('#dfSongCard')){const song=document.createElement('div');song.id='dfSongCard';song.className='df-universe-card';top.insertAdjacentElement('afterend',song)}
+ const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q);const home=$('#homeView');if(home)home.prepend(q)}
+ /* Dashboard stays focused: no extra song promo card. */
  const settings=$('#settingsView');
  if(settings&&!$('#dfFamilyShareSettings')){
   const family=document.createElement('section');family.id='dfFamilyShareSettings';family.className='df-universe-card';
@@ -154,8 +154,8 @@ function inject(){
   document.addEventListener('click',()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
  }
- mountScrollBuddy();
- renderThemePicker();applyTheme();paintQuote();paintSong();setupCoachChat();
+ /* Sticky scroll companion removed; motivation figure is now inside the dashboard card. */
+ renderThemePicker();applyTheme();paintQuote();setupCoachChat();
  const summary=$('#dfFamilyPlanSummary');if(summary){const p=activePlan();summary.textContent=p.length?'Today: '+p.map(x=>x.slot+': '+x.name).join(' · '):'No meal plan saved for today yet. Build one in Meal Planner to preview family sharing.'}
  const copy=$('#dfCopyFamilyPlan');if(copy)copy.onclick=async()=>{const p=activePlan();const txt=p.length?p.map(x=>x.slot+': '+x.name).join('\n'):'No meal plan saved for today.';try{await navigator.clipboard.writeText(txt);if(window.showToast)showToast('Meal summary copied');else alert('Meal summary copied')}catch(e){alert(txt)}};
  const next=$('#nextQuoteBtn');if(next){next.addEventListener('click',()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()});}
