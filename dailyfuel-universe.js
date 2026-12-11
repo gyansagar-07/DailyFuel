@@ -53,6 +53,7 @@ const profileId=()=>localStorage.getItem('dailyfuel-v3-profiles-current')||'defa
 const key=()=> 'dailyfuel-universe:'+profileId();
 let prefs={theme:'minecraft',mood:'mixed',language:'auto',favorites:[]};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}
+if(!THEMES.some(t=>t.id===prefs.theme))prefs.theme='minecraft';
 const dateKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 let quoteIndex=(dateKey()+String(prefs.theme).length)%((QUOTES[prefs.theme]||QUOTES.forest).length);
 function save(){localStorage.setItem(key(),JSON.stringify(prefs))}
