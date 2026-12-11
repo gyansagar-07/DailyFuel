@@ -1487,6 +1487,7 @@ function getSlotSuggestion(slotName){
 }
 
 
+function plateSafe(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function plateGlyph(name){
  const n=String(name||'').toLowerCase();
  if(/rice|biryani/.test(n))return '🍚';if(/chicken/.test(n))return '🍗';if(/egg/.test(n))return '🥚';
@@ -1500,8 +1501,8 @@ function openMealPlate(meal,title,slot,mealIndex,logged){
  const total=items.reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f,fi:a.fi+x.fi}),{kcal:0,p:0,c:0,f:0,fi:0});
  $('#dfPlateTitle').textContent=title||'Your plate';
  $('#dfPlateSubtitle').textContent=(slot||'Meal')+' · Overhead view · Ingredients pop onto the plate';
- $('#dfPlateFood').innerHTML=items.map((x,i)=>{const angle=(Math.PI*2*i/Math.max(items.length,1))-.9,r=items.length>3?31:25,px=50+Math.cos(angle)*r,py=50+Math.sin(angle)*r;return '<span class="df-plate-piece" style="--px:'+px+'%;--py:'+py+'%;--delay:'+(i*115)+'ms" title="'+esc(x.name)+'">'+plateGlyph(x.name)+'</span>'}).join('');
- $('#dfPlateIngredients').innerHTML=items.map((x,i)=>'<div class="df-plate-ingredient" style="--delay:'+(i*115)+'ms"><span class="df-plate-ingredient-icon">'+plateGlyph(x.name)+'</span><span><b>'+esc(x.name)+'</b><small>'+x.grams+' g · '+x.qty+'× serving</small></span><strong>'+x.kcal+' kcal</strong></div>').join('')||'<div class="empty">No ingredients recorded for this meal yet.</div>';
+ $('#dfPlateFood').innerHTML=items.map((x,i)=>{const angle=(Math.PI*2*i/Math.max(items.length,1))-.9,r=items.length>3?31:25,px=50+Math.cos(angle)*r,py=50+Math.sin(angle)*r;return '<span class="df-plate-piece" style="--px:'+px+'%;--py:'+py+'%;--delay:'+(i*115)+'ms" title="'+plateSafe(x.name)+'">'+plateGlyph(x.name)+'</span>'}).join('');
+ $('#dfPlateIngredients').innerHTML=items.map((x,i)=>'<div class="df-plate-ingredient" style="--delay:'+(i*115)+'ms"><span class="df-plate-ingredient-icon">'+plateGlyph(x.name)+'</span><span><b>'+plateSafe(x.name)+'</b><small>'+x.grams+' g · '+x.qty+'× serving</small></span><strong>'+x.kcal+' kcal</strong></div>').join('')||'<div class="empty">No ingredients recorded for this meal yet.</div>';
  $('#dfPlateNutrition').innerHTML='<div><b>'+total.kcal+'</b><small>kcal</small></div><div><b>'+total.p.toFixed(1)+' g</b><small>Protein</small></div><div><b>'+total.c.toFixed(1)+' g</b><small>Carbs</small></div><div><b>'+total.f.toFixed(1)+' g</b><small>Fat</small></div><div><b>'+total.fi.toFixed(1)+' g</b><small>Fiber</small></div>';
  $('#dfPlateActions').innerHTML=logged?'<button type="button" class="df-btn secondary" data-plate-close>Close plate</button>':'<button type="button" class="df-btn" data-plate-log="'+mealIndex+'">Log this meal</button><button type="button" class="df-btn secondary" data-plate-customize="'+mealIndex+'">Customize plate</button>';
  const modal=$('#dfMealPlateModal');modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.classList.add('df-plate-open');
