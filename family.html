@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d32"><meta name="robots" content="noindex,nofollow">
+<title>DailyFuel Family · Meal Prep</title>
+<link rel="stylesheet" href="./family.css">
+</head>
+<body>
+<main class="family-shell">
+<header class="family-top"><a class="brand" href="./index.html"><span class="brand-mark">✦</span> DailyFuel <small>FAMILY</small></a><span class="preview-pill">PREVIEW</span></header>
+<section id="gate" class="family-card gate">
+ <div class="eyebrow">YOUR FAMILY MEAL SPACE</div><h1>Good morning<span>.</span></h1>
+ <p>Today's meal plan, simple cooking steps and a voice-first kitchen helper.</p>
+ <div class="lock-icon">⌑</div><label for="passcode">Enter family passcode</label>
+ <input id="passcode" inputmode="numeric" maxlength="6" placeholder="6-digit demo code" autocomplete="one-time-code">
+ <button id="unlock" class="primary">Open meal plan</button>
+ <p class="hint" id="gateHint">Preview only · Use demo passcode <b>246810</b>. This is not a real private invitation.</p>
+</section>
+<section id="portal" hidden>
+ <div class="portal-hero"><div class="eyebrow">CONNECTED FAMILY EXPERIENCE · DEMO</div><h1>Today's meal plan</h1><p>Your family member's suggested meals, ready to prepare.</p><span class="date" id="today"></span></div>
+ <div class="family-card"><div class="section-title"><div><div class="eyebrow">BREAKFAST · 7:00 AM</div><h2>Pesarattu with ginger chutney</h2></div><span class="meal-emoji">🥞</span></div><p>Green gram dosa with a simple chutney.</p><div class="meta"><span>≈ 320 kcal</span><span>≈ 18 g protein</span></div><div class="ingredients"><b>Ingredients</b><p>Whole green gram 70 g · ginger 10 g · onion 30 g · oil 5 g</p></div><div class="meal-actions"><button class="secondary" data-meal="Breakfast">Continue with this meal</button><button class="outline" data-open-kitchen>Have something else? Open Mom Mode</button></div></div>
+ <div class="family-card"><div class="section-title"><div><div class="eyebrow">LUNCH · 1:00 PM</div><h2>Soya chunks vegetable curry</h2></div><span class="meal-emoji">🍲</span></div><p>Protein-rich soya chunks with seasonal vegetables and rice.</p><div class="meta"><span>≈ 460 kcal</span><span>≈ 29 g protein</span></div><div class="ingredients"><b>Ingredients</b><p>Soya chunks 45 g dry · mixed vegetables 150 g · cooked rice 120 g</p></div><div class="meal-actions"><button class="secondary" data-meal="Lunch">Continue with this meal</button><button class="outline" data-open-kitchen>Have something else? Open Mom Mode</button></div></div>
+ <div class="family-card"><div class="section-title"><div><div class="eyebrow">EVENING SNACK · 5:00 PM</div><h2>Roasted chana & buttermilk</h2></div><span class="meal-emoji">🥛</span></div><p>A quick snack with protein and fiber.</p><div class="meta"><span>≈ 170 kcal</span><span>≈ 9 g protein</span></div><div class="meal-actions"><button class="secondary" data-meal="Snack">Continue with this meal</button><button class="outline" data-open-kitchen>Have something else? Open Mom Mode</button></div></div>
+ <div class="family-card"><div class="section-title"><div><div class="eyebrow">DINNER · 8:00 PM</div><h2>Paneer bhurji with phulka</h2></div><span class="meal-emoji">🫓</span></div><p>Paneer with tomatoes, onions and spices.</p><div class="meta"><span>≈ 390 kcal</span><span>≈ 24 g protein</span></div><div class="meal-actions"><button class="secondary" data-meal="Dinner">Continue with this meal</button><button class="outline" data-open-kitchen>Have something else? Open Mom Mode</button></div></div>
+ <section class="family-card kitchen" id="momMode">
+  <div class="eyebrow">MOM MODE · VOICE KITCHEN</div><h2>What ingredients do you have?</h2><p>Speak or type what is available. We'll suggest a practical alternative.</p>
+  <div class="kitchen-controls"><select id="language"><option value="te-IN">తెలుగు</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी</option></select><button id="speakIngredients" class="secondary">🎙 Speak ingredients</button></div>
+  <textarea id="ingredients" rows="3" placeholder="Example: soya chunks, tomato, onion, vegetables…"></textarea>
+  <button id="suggest" class="primary">Suggest a meal</button>
+  <div id="suggestion" class="suggestion" aria-live="polite"></div>
+  <div class="hint">Nutrition values are estimates. Check portions and ingredients before cooking.</div>
+ </section>
+ <div class="family-card"><div class="eyebrow">SHOPPING LIST</div><h2>Need to buy something?</h2><div class="shopping-row"><input id="shoppingItem" placeholder="Add an ingredient"><button id="addShopping" class="secondary">Add</button></div><ul id="shoppingList"></ul></div>
+ <p class="preview-note">Demo family page. Real private invitations, cross-device synchronization and scheduled notifications are not active until the cloud backend is configured.</p>
+</section>
+<footer>DailyFuel · Simple meals, shared care.</footer>
+</main>
+<script src="./family.js"></script>
+</body></html>
