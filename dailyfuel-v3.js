@@ -36,7 +36,7 @@ function rollover(){
   state.foodHistory=state.foodHistory.slice(0,400);state.logs=[];state.water=0;state.waterLogs=[];state.v3Date=now;originalSave();syncProfile();
  }
 }
-save=function(){rollover();originalSave();syncProfile()};
+save=function(){rollover();originalSave();syncProfile();renderHome()};
 function refresh(){try{renderProfile();renderAlertsUI();fillSettings();renderFoodList();renderTray();render()}catch(e){console.warn(e)}}
 function addView(id,title,subtitle,html){
  const s=document.createElement('section');s.id=id;s.className='view df-view';
