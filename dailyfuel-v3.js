@@ -21,7 +21,7 @@ function ensure(){
 }
 function profilesRead(){
  let p=[];try{p=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
- if(!Array.isArray(p)||!p.length){p=[{id:'local-'+Date.now(),name:state.profile.nickname||state.profile.username||'My Profile',pinHash:'',data:clone(state)}];localStorage.setItem(KEY,JSON.stringify(p))}
+ if(!Array.isArray(p)||!p.length){p=[{id:'local-'+Date.now(),name:state.profile.nickname||state.profile.username||'My Profile',pinHash:state.profile.pinHash||'',data:clone(state)}];localStorage.setItem(KEY,JSON.stringify(p))}
  return p;
 }
 let profiles=profilesRead(),currentId=localStorage.getItem(KEY+'-current')||profiles[0].id;
@@ -29,7 +29,7 @@ let active=profiles.find(x=>x.id===currentId)||profiles[0];
 if(active.data)state=clone(active.data);
 ensure();
 const originalSave=save;
-function syncProfile(){const p=profiles.find(x=>x.id===currentId);if(!p)return;p.name=state.profile.nickname||state.profile.username||p.name;p.data=clone(state);try{localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId)}catch(e){}}
+function syncProfile(){const p=profiles.find(x=>x.id===currentId);if(!p)return;p.name=state.profile.nickname||state.profile.username||p.name;p.pinHash=state.profile.pinHash||'';p.data=clone(state);try{localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId)}catch(e){}}
 function rollover(){
  const now=day();if(state.v3Date&&state.v3Date!==now){
   state.foodHistory.unshift({date:state.v3Date,logs:clone(state.logs||[]),water:state.water||0,waterLogs:clone(state.waterLogs||[])});
@@ -152,24 +152,27 @@ function renderProfiles(){
  const el=$('dfProfiles');if(!el)return;el.innerHTML=profiles.map(p=>'<div class="df-profile-choice"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Active profile':'Local profile')+'</small></span>'+(p.id===currentId?'<span class="df-chip">Active</span>':'<button class="df-btn secondary" data-switch-profile="'+esc(p.id)+'">Switch</button>')+'</div>').join('')
 }
 async function hashPin(pin){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin));return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function switchProfile(id){
- const p=profiles.find(x=>x.id===id);if(!p||id===currentId)return;
- if(p.pinHash){const pin=prompt('Enter profile PIN');if(pin===null)return;try{if(await hashPin(pin)!==p.pinHash)return toast('Incorrect PIN')}catch(e){return toast('PIN verification unavailable')}}
- syncProfile();currentId=id;state=clone(p.data);ensure();localStorage.setItem(KEY+'-current',id);originalSave();tray=[];refresh();renderTheme();renderPantry();renderRecipes();renderDailyPlan();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();showView('homeView');toast('Profile switched');
+async function switchProfile(id,pinValue=''){
+ const p=profiles.find(x=>x.id===id);if(!p)return false;
+ if(p.pinHash){if(!pinValue)return false;try{if(await hashPin(pinValue)!==p.pinHash){toast('Incorrect passcode');return false}}catch(e){toast('Passcode verification unavailable');return false}}
+ if(id===currentId)return true;
+ syncProfile();currentId=id;state=clone(p.data);ensure();localStorage.setItem(KEY+'-current',id);originalSave();tray=[];refresh();renderTheme();renderPantry();renderRecipes();renderDailyPlan();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();showView('homeView');toast('Profile switched');return true;
 }
 async function addProfile(){
  const name=$('dfNewProfileName').value.trim(),pin=$('dfNewProfilePin').value.trim();if(!name)return toast('Enter a profile nickname');if(pin&&!/^\d{4,8}$/.test(pin))return toast('PIN must contain 4–8 digits');
  const fresh=clone(base);fresh.profile={onboarded:true,username:name.toLowerCase().replace(/\s+/g,'.'),nickname:name,avatar:''};fresh.preferences={theme:pref().theme,language:pref().language,personality:'friendly',quietStart:'22:00',quietEnd:'07:00'};fresh.v3Date=day();fresh.pantry=[];fresh.v3WeightLogs=[];fresh.sleepLogs=[];fresh.foodHistory=[];fresh.routineByDate={};
- const created={id:'local-'+Date.now(),name:name,pinHash:pin?await hashPin(pin):'',data:fresh};profiles.push(created);syncProfile();currentId=created.id;state=clone(fresh);ensure();localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId);originalSave();$('dfNewProfileName').value='';$('dfNewProfilePin').value='';tray=[];refresh();renderAll();renderProfiles();showView('homeView');toast('New local profile created')
+ const pinHash=pin?await hashPin(pin):'';fresh.profile.pinHash=pinHash;
+ const created={id:'local-'+Date.now(),name:name,pinHash,data:fresh};profiles.push(created);syncProfile();currentId=created.id;state=clone(fresh);ensure();localStorage.setItem(KEY,JSON.stringify(profiles));localStorage.setItem(KEY+'-current',currentId);originalSave();$('dfNewProfileName').value='';$('dfNewProfilePin').value='';tray=[];refresh();renderAll();renderProfiles();showView('homeView');toast('New local profile created')
 }
-function showProfilePicker(){
- if(profiles.length<2||!state.profile.onboarded)return;
+function showProfilePicker(preselectId){
+ if(!state.profile.onboarded)return;
  const old=$('dfProfilePicker');if(old)old.remove();
  const modal=document.createElement('div');modal.id='dfProfilePicker';modal.className='df-profile-picker';
- modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">DAILYFUEL · SELECT USER</div><h2>Who is using DailyFuel?</h2><p class="df-muted">Choose your own profile to keep records separate.</p>'+profiles.map(p=>'<button class="df-profile-choice" data-picker-id="'+esc(p.id)+'"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.id===currentId?'Current profile':'Personal local profile')+'</small></span></button>').join('')+'<button class="df-btn secondary" id="dfPickerContinue">Continue with current profile</button></div>';
- document.body.appendChild(modal);
- modal.addEventListener('click',e=>{const b=e.target.closest('[data-picker-id]');if(b){const id=b.dataset.pickerId;if(id===currentId){modal.remove()}else switchProfile(id).then(()=>modal.remove())}});
- $('dfPickerContinue').onclick=()=>modal.remove();
+ const renderList=()=>{modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">DAILYFUEL · WHO’S TRACKING?</div><h2>Choose your profile</h2><p class="df-muted">Your meals, weight and progress stay separate on this device.</p>'+profiles.map(p=>'<button type="button" class="df-profile-choice" data-picker-id="'+esc(p.id)+'"><span class="df-avatar">'+esc((p.name||'U').slice(0,1).toUpperCase())+'</span><span><b>'+esc(p.name)+'</b><small>'+(p.pinHash?'Passcode protected':(p.id===currentId?'Current profile':'No passcode set'))+'</small></span><span class="df-profile-arrow">›</span></button>').join('')+'<button type="button" class="df-btn secondary" id="dfPickerContinue">Continue with current profile</button></div>';const c=$('dfPickerContinue');if(c)c.onclick=()=>modal.remove();};
+ const requestPin=p=>{modal.innerHTML='<div class="df-profile-picker-card"><div class="df-kicker">PROFILE ACCESS</div><h2>Welcome, '+esc(p.name)+'</h2><p class="df-muted">Enter the passcode set for this profile.</p><form id="dfProfilePinForm"><label class="df-label">Passcode<input id="dfProfilePinInput" class="df-field" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="current-password" placeholder="Enter 4–8 digit passcode" required></label><div class="df-actions"><button class="df-btn" type="submit">Unlock profile</button><button class="df-btn secondary" type="button" id="dfPinBack">Back</button></div></form></div>';const back=$('dfPinBack');if(back)back.onclick=renderList;$('dfProfilePinForm').onsubmit=async e=>{e.preventDefault();const ok=await switchProfile(p.id,$('dfProfilePinInput').value);if(ok)modal.remove();};};
+ renderList();document.body.appendChild(modal);
+ modal.addEventListener('click',async e=>{const b=e.target.closest('[data-picker-id]');if(!b)return;const p=profiles.find(x=>x.id===b.dataset.pickerId);if(!p)return;if(p.pinHash){requestPin(p);return;}const ok=await switchProfile(p.id,'');if(ok)modal.remove();});
+ if(preselectId){const p=profiles.find(x=>x.id===preselectId);if(p){if(p.pinHash)requestPin(p);else switchProfile(p.id,'').then(ok=>{if(ok)modal.remove()});}}
 }
 function exportCsv(){
  const rows=[['date','meal','food','quantity','grams','calories','protein_g','carbs_g','fat_g','fibre_g']],all=[{date:state.v3Date||day(),logs:state.logs||[]},...(state.foodHistory||[])];
@@ -196,7 +199,7 @@ function bind(){
   const rm=e.target.closest('[data-remove-pantry]');if(rm){pantry().splice(+rm.dataset.removePantry,1);save();renderPantry();renderRecipes();return}
   const recipe=e.target.closest('[data-recipe]');if(recipe){openRecipe(recipe.dataset.recipe);return}
   const shop=e.target.closest('[data-shop]');if(shop){state.shoppingList.push(shop.dataset.shop);save();toast('Added to shopping list');return}
-  const sw=e.target.closest('[data-switch-profile]');if(sw)switchProfile(sw.dataset.switchProfile)
+  const sw=e.target.closest('[data-switch-profile]');if(sw)showProfilePicker(sw.dataset.switchProfile)
  });
  $('dfTakePhoto').onclick=()=>$('dfCamera').click();$('dfChoosePhoto').onclick=()=>$('dfGallery').click();
  [$('dfCamera'),$('dfGallery')].forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(!f)return;$('dfPhotoPreview').src=URL.createObjectURL(f);$('dfPhotoPreview').style.display='block';toast('Photo loaded. Confirm the details below.')});
