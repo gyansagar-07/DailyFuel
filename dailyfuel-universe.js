@@ -1,0 +1,100 @@
+
+/* DailyFuel Universe: profile-local themes, film-inspired quote rotation and song picks.
+   Family sharing is clearly marked preview-only until a secure cloud backend is configured. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const THEMES=[
+ {id:'forest',name:'Forest Green',icon:'🌿',desc:'Original DailyFuel look'},
+ {id:'minecraft',name:'Minecraft',icon:'⛏️',desc:'Blocky adventure energy'},
+ {id:'avengers',name:'Avengers',icon:'🛡️',desc:'Heroic cinematic interface'},
+ {id:'tfi',name:'TFI · Telugu Cinema',icon:'🎬',desc:'Mass, comedy and emotion'},
+ {id:'hollywood',name:'Hollywood',icon:'🎞️',desc:'Big-screen atmosphere'},
+ {id:'anime',name:'Anime',icon:'⚡',desc:'Colorful action energy'},
+ {id:'minimal',name:'Minimal',icon:'◻️',desc:'Quiet and focused'}
+];
+const QUOTES={
+ tfi:[
+  {q:'ఎక్కడ నెగ్గాలో కాదు, ఎక్కడ తగ్గాలో తెలిసినోడు గొప్పోడు.',en:'Greatness is knowing when to step back, not only when to win.',movie:'అత్తారింటికి దారేది · Attarintiki Daredi',by:'MS Narayana’s character',mood:'WISDOM'},
+  {q:'నాకు తిక్క లేస్తే, చీమ అయినా ఒక్కటే… సీఎం అయినా ఒక్కటే.',en:'A playful reminder not to be intimidated by big titles.',movie:'కెమెరామెన్ గంగతో రాంబాబు · Cameraman Ganga Tho Rambabu',by:'Rambabu · Pawan Kalyan',mood:'FUNNY PUNCH'},
+  {q:'ఒక్కసారి కమిట్ అయితే…',en:'Once you commit, stay committed. Finish today’s promise to yourself.',movie:'పోకిరి · Pokiri',by:'Pandu · Mahesh Babu',mood:'COMMITMENT'},
+  {q:'నాకు నచ్చకపోతే అది వాళ్ల ప్రాబ్లం, నా ప్రాబ్లం కాదు.',en:'A confidence-first reminder: keep showing up for your own goals.',movie:'చిరునవ్వుతో · Chiru Navvutho',by:'Venu',mood:'CONFIDENCE'}
+ ],
+ avengers:[
+  {q:'I can do this all day.',en:'One more steady effort. Consistency beats one heroic day.',movie:'Captain America: The First Avenger',by:'Steve Rogers',mood:'RESILIENCE'},
+  {q:'Part of the journey is the end.',en:'Progress comes from accepting each stage and continuing.',movie:'Avengers: Endgame',by:'Tony Stark',mood:'PERSPECTIVE'}
+ ],
+ hollywood:[
+  {q:'It ain’t about how hard you hit. It’s about how hard you can get hit and keep moving forward.',en:'Keep going after a difficult day; consistency is the real win.',movie:'Rocky Balboa',by:'Rocky Balboa',mood:'RESILIENCE'},
+  {q:'Why do we fall? So we can learn to pick ourselves up.',en:'A missed workout or meal is a reset point, not a failure.',movie:'Batman Begins',by:'Alfred Pennyworth',mood:'RESET'}
+ ],
+ minecraft:[
+  {q:'Every great build starts with one block.',en:'One meal, one walk, one habit at a time.',movie:'DailyFuel original · Minecraft-inspired',by:'DailyFuel',mood:'BUILD'},
+  {q:'Respawn. Rebuild. Keep exploring.',en:'A rough day does not erase your progress.',movie:'DailyFuel original · Gaming-inspired',by:'DailyFuel',mood:'RESET'}
+ ],
+ anime:[
+  {q:'A little progress every day adds up to big results.',en:'Your training arc is built from ordinary days.',movie:'DailyFuel original · Anime-inspired',by:'DailyFuel',mood:'TRAINING ARC'}
+ ],
+ forest:[
+  {q:'Small choices, repeated daily, create lasting change.',en:'Keep the next step realistic and repeatable.',movie:'DailyFuel original',by:'DailyFuel',mood:'CONSISTENCY'}
+ ],
+ minimal:[
+  {q:'Show up. Start small. Repeat.',en:'You do not need a perfect day to make progress.',movie:'DailyFuel original',by:'DailyFuel',mood:'FOCUS'}
+ ]
+};
+const SONGS={
+ tfi:[['Naatu Naatu','RRR · M. M. Keeravani'],['Daang Daang','Sarileru Neekevvaru · Devi Sri Prasad'],['Ramuloo Ramulaa','Ala Vaikunthapurramuloo · Thaman']],
+ avengers:[['Portals','Avengers: Endgame · Alan Silvestri'],['The Avengers','The Avengers · Alan Silvestri']],
+ hollywood:[['Gonna Fly Now','Rocky · Bill Conti'],['Eye of the Tiger','Survivor']],
+ minecraft:[['Sweden','Minecraft · C418'],['Subwoofer Lullaby','Minecraft · C418']],
+ anime:[['You Say Run','My Hero Academia OST'],['Blue Bird','Naruto Shippuden']],
+ forest:[['Hall of Fame','The Script'],['Unstoppable','Sia']],
+ minimal:[['Experience','Ludovico Einaudi'],['Nuvole Bianche','Ludovico Einaudi']]
+};
+const profileId=()=>localStorage.getItem('dailyfuel-v3-profiles-current')||'default';
+const key=()=> 'dailyfuel-universe:'+profileId();
+let prefs={theme:'forest',mood:'mixed',language:'auto',favorites:[]};
+try{prefs={...prefs,...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}
+const dateKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+let quoteIndex=(dateKey()+String(prefs.theme).length)%((QUOTES[prefs.theme]||QUOTES.forest).length);
+function save(){localStorage.setItem(key(),JSON.stringify(prefs))}
+function applyTheme(){document.body.classList.remove(...THEMES.map(t=>'df-universe-'+t.id));if(prefs.theme!=='forest')document.body.classList.add('df-universe-'+prefs.theme);document.documentElement.dataset.dfUniverse=prefs.theme}
+function quote(){const list=QUOTES[prefs.theme]||QUOTES.forest;return list[quoteIndex%list.length]}
+function paintQuote(){
+ const old=$('#dailyQuoteText'),author=$('#dailyQuoteAuthor'),banner=$('.quote-banner');
+ const q=quote();if(old)old.textContent=q.q;if(author)author.textContent=(q.movie||q.by)+' · '+q.mood+' · Tap ↻';
+ if(banner){banner.setAttribute('aria-label','Daily '+prefs.theme+' theme quote');}
+ const custom=$('#dfUniverseQuote');if(custom){custom.innerHTML='<div class="df-quote-label">'+esc(prefs.theme==='tfi'?'TFI DIALOGUE OF THE DAY':prefs.theme.toUpperCase()+' · DAILY LINE')+' · '+esc(q.mood)+'</div><blockquote>'+esc(q.q)+'</blockquote><div class="df-quote-translation">'+esc(q.en)+'</div><div class="df-quote-source">'+esc(q.movie)+' · '+esc(q.by)+'</div><div class="df-universe-quote-actions"><button type="button" id="dfNextUniverseQuote">↻ Another line</button><button type="button" id="dfSaveUniverseQuote">'+(prefs.favorites.some(x=>x.q===q.q)?'♥ Saved':'♡ Save')+'</button></div>';$('#dfNextUniverseQuote').onclick=()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()};$('#dfSaveUniverseQuote').onclick=()=>{if(!prefs.favorites.some(x=>x.q===q.q))prefs.favorites.push({...q,theme:prefs.theme});save();paintQuote()}}
+}
+function paintSong(){
+ const el=$('#dfSongCard');if(!el)return;const list=SONGS[prefs.theme]||SONGS.forest;const idx=(dateKey()+prefs.theme.length)%list.length;const song=list[idx];const url='https://www.youtube.com/results?search_query='+encodeURIComponent(song[0]+' '+song[1]+' official audio');
+ el.innerHTML='<div class="df-song-row"><div class="df-song-disc">♫</div><div class="df-song-copy"><div class="df-kicker">TODAY’S MOTIVATION TRACK</div><b>'+esc(song[0])+'</b><small>'+esc(song[1])+'</small></div><a class="df-song-open" href="'+url+'" target="_blank" rel="noopener">Find song ↗</a></div>';
+}
+function renderThemePicker(){
+ const el=$('#dfThemeGrid');if(!el)return;el.innerHTML=THEMES.map(t=>'<button type="button" class="df-theme-choice" data-universe="'+t.id+'" aria-pressed="'+(prefs.theme===t.id)+'"><span class="df-theme-icon">'+t.icon+'</span><span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span></button>').join('');
+ el.querySelectorAll('[data-universe]').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.universe;quoteIndex=(dateKey()+prefs.theme.length)%((QUOTES[prefs.theme]||QUOTES.forest).length);save();applyTheme();renderThemePicker();paintQuote();paintSong();});
+}
+function activePlan(){
+ try{const ps=JSON.parse(localStorage.getItem('dailyfuel-v3-profiles')||'[]');const id=profileId();const p=ps.find(x=>x.id===id)||ps[0];const d=p?.data||JSON.parse(localStorage.getItem('dailyfuel-v16')||'{}');const today=new Date();const k=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');return (d?.mealPlan?.[k]||[]).map(x=>({name:x.name,slot:x.slot||'Meal'}));}catch(e){return []}
+}
+function inject(){
+ const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q)}
+ const top=$('.welcome');if(top&&!$('#dfSongCard')){const song=document.createElement('div');song.id='dfSongCard';song.className='df-universe-card';top.insertAdjacentElement('afterend',song)}
+ const settings=$('#settingsView');if(settings&&!$('#dfUniverseSettings')){
+  const section=document.createElement('section');section.id='dfUniverseSettings';section.className='df-universe-card';
+  section.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">MAKE IT YOUR UNIVERSE</div><h2>App themes & motivation</h2><div class="df-universe-sub">Your theme controls the daily movie dialogue and music pick.</div></div><span style="font-size:26px">✦</span></div><div id="dfThemeGrid" class="df-theme-grid"></div><div class="df-universe-note">TFI rotates short, attributed dialogues from across Telugu cinema—funny, mass, thoughtful and motivational. Other universes use matching film lines or clearly labeled original theme-inspired messages.</div>';
+  const first=settings.querySelector('.welcome');if(first)first.insertAdjacentElement('afterend',section);else settings.prepend(section);
+ }
+ if(settings&&!$('#dfFamilyShareSettings')){
+  const family=document.createElement('section');family.id='dfFamilyShareSettings';family.className='df-universe-card';
+  family.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">CONNECTED FAMILY EXPERIENCE</div><h2>Share a meal plan</h2><div class="df-universe-sub">Give a family member a simple meal-preparation page with Mom Mode.</div></div><span style="font-size:25px">🏡</span></div><div id="dfFamilyPlanSummary" class="df-family-status">Checking today’s saved meal plan…</div><div class="df-family-actions"><a class="df-family-primary" href="./family.html?preview=1">Preview family page ↗</a><button type="button" class="df-family-secondary" id="dfCopyFamilyPlan">Copy meal-plan summary</button></div><div class="df-universe-note"><b>Secure link status: not connected.</b> This repository currently stores profiles on this device only. A permanent cross-device invitation, passcode verification, automatic updates and push notifications need a configured cloud backend. DailyFuel will not pretend a local preview is a real private share.</div>';
+  settings.appendChild(family);
+ }
+ renderThemePicker();applyTheme();paintQuote();paintSong();
+ const summary=$('#dfFamilyPlanSummary');if(summary){const p=activePlan();summary.textContent=p.length?'Today: '+p.map(x=>x.slot+': '+x.name).join(' · '):'No meal plan saved for today yet. Build one in Meal Planner to preview family sharing.'}
+ const copy=$('#dfCopyFamilyPlan');if(copy)copy.onclick=async()=>{const p=activePlan();const txt=p.length?p.map(x=>x.slot+': '+x.name).join('\n'):'No meal plan saved for today.';try{await navigator.clipboard.writeText(txt);if(window.showToast)showToast('Meal summary copied');else alert('Meal summary copied')}catch(e){alert(txt)}};
+ const next=$('#nextQuoteBtn');if(next){next.addEventListener('click',()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()});}
+ let seen=profileId();setInterval(()=>{if(profileId()!==seen){seen=profileId();try{prefs={theme:'forest',mood:'mixed',language:'auto',favorites:[],...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}applyTheme();renderThemePicker();paintQuote();paintSong()}},1500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+window.DailyFuelUniverse={themes:THEMES,quotes:QUOTES,songs:SONGS};
+})();
