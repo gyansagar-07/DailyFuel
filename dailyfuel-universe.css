@@ -46,3 +46,30 @@ body.df-universe-minimal{--bg:#f2f4f3;--surface:#fff;--surface2:#e9eeeb;--ink:#2
 .df-chat-form{display:flex;gap:8px}
 .df-chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--surface);color:var(--ink)}
 .df-chat-form button{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:0 16px;font-size:11px;font-weight:850}
+
+
+/* Universe-specific visual language across the app shell and feature surfaces. */
+body.df-universe-minecraft{font-family:"Trebuchet MS",system-ui,sans-serif;background-image:linear-gradient(rgba(95,130,72,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(95,130,72,.045) 1px,transparent 1px);background-size:22px 22px}
+body.df-universe-minecraft .df-hero,body.df-universe-minecraft .df-splash{background:linear-gradient(135deg,#315d35,#658c43 55%,#263f2c);color:#f4ffe9}
+body.df-universe-minecraft .df-panel,body.df-universe-minecraft .df-universe-card,body.df-universe-minecraft .card{border-radius:10px;border-width:2px;box-shadow:5px 5px 0 rgba(35,65,38,.13)}
+body.df-universe-minecraft .df-panel h2,body.df-universe-minecraft .df-panel h3,body.df-universe-minecraft .df-hero h1{letter-spacing:.015em}
+body.df-universe-minecraft .df-progress i{background:repeating-linear-gradient(90deg,#a5c96a 0 10px,#6c9a45 10px 20px)}
+body.df-universe-minecraft .df-splash-mark{border-radius:10px;box-shadow:0 0 0 5px rgba(194,225,139,.16),0 0 35px rgba(194,225,139,.35)}
+body.df-universe-avengers{font-family:Inter,system-ui,sans-serif}
+body.df-universe-avengers .df-hero,body.df-universe-avengers .df-splash{background:radial-gradient(circle at 85% 12%,rgba(81,133,178,.42),transparent 34%),linear-gradient(125deg,#111a2a,#243b59 58%,#641f2b);color:#f7f7fb}
+body.df-universe-avengers .df-panel,body.df-universe-avengers .df-universe-card,body.df-universe-avengers .card{border-radius:16px;border-top:2px solid #c54d42;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+body.df-universe-avengers .df-progress i{background:linear-gradient(90deg,#c54d42,#d6a84d,#6da7d6)}
+body.df-universe-avengers .df-splash-mark{box-shadow:0 0 35px rgba(214,168,77,.3)}
+body.df-universe-tfi{font-family:Georgia,"Noto Serif Telugu",serif}
+body.df-universe-tfi .df-hero,body.df-universe-tfi .df-splash{background:radial-gradient(circle at 78% 8%,rgba(242,189,103,.28),transparent 34%),linear-gradient(125deg,#241316,#57251f 55%,#9a4d25);color:#fff5ee}
+body.df-universe-tfi .df-panel,body.df-universe-tfi .df-universe-card,body.df-universe-tfi .card{border-radius:18px;border-color:#765044;box-shadow:0 12px 30px rgba(35,13,10,.2)}
+body.df-universe-tfi .df-kicker{color:#f2bd67}
+body.df-universe-tfi .df-progress i{background:linear-gradient(90deg,#e07837,#f2bd67)}
+body.df-universe-tfi .df-chat-bubble.coach{border-left:3px solid #e07837}
+body.df-universe-hollywood{font-family:Georgia,"Times New Roman",serif}
+body.df-universe-hollywood .df-hero,body.df-universe-hollywood .df-splash{background:radial-gradient(ellipse at 50% 0,rgba(212,189,130,.2),transparent 48%),linear-gradient(135deg,#090b10,#25252b 55%,#111318);color:#f5f5f6}
+body.df-universe-hollywood .df-panel,body.df-universe-hollywood .df-universe-card,body.df-universe-hollywood .card{border-radius:12px;border-color:#56504a;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+body.df-universe-hollywood .df-kicker{color:#d4bd82}
+body.df-universe-hollywood .df-progress i{background:linear-gradient(90deg,#a88b52,#e4d2a2)}
+body.df-universe-hollywood .df-chat-bubble.coach{border-left:3px solid #a88b52}
+body.df-universe-minecraft .df-chat-bubble.coach,body.df-universe-avengers .df-chat-bubble.coach,body.df-universe-tfi .df-chat-bubble.coach,body.df-universe-hollywood .df-chat-bubble.coach{background:var(--surface);color:var(--ink)}
