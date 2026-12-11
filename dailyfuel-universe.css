@@ -73,3 +73,14 @@ body.df-universe-hollywood .df-kicker{color:#d4bd82}
 body.df-universe-hollywood .df-progress i{background:linear-gradient(90deg,#a88b52,#e4d2a2)}
 body.df-universe-hollywood .df-chat-bubble.coach{border-left:3px solid #a88b52}
 body.df-universe-minecraft .df-chat-bubble.coach,body.df-universe-avengers .df-chat-bubble.coach,body.df-universe-tfi .df-chat-bubble.coach,body.df-universe-hollywood .df-chat-bubble.coach{background:var(--surface);color:var(--ink)}
+
+/* Header universe switcher: always visible, compact and usable on mobile. */
+.top-universe-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 11px;margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.top-universe-bar>label{font-size:9px;letter-spacing:.12em;font-weight:900;color:var(--muted)}
+.top-universe-bar select{min-width:128px;max-width:100%;border:1px solid var(--accent2);border-radius:10px;padding:8px 10px;background:var(--surface2);color:var(--ink);font-size:12px;font-weight:800}
+.top-universe-characters{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
+.character-label{font-size:8px;font-weight:900;letter-spacing:.1em;color:var(--muted);white-space:nowrap;margin-right:2px}
+.theme-character{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);background:var(--surface2);border-radius:99px;padding:4px 7px;color:var(--ink);white-space:nowrap}
+.theme-character i{font-style:normal;font-size:14px;line-height:1}
+.theme-character b{font-size:9px;font-weight:800}
+@media(max-width:520px){.top-universe-bar{gap:7px}.top-universe-characters{flex-basis:100%;order:3}.top-universe-bar select{flex:1}}
