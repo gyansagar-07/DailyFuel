@@ -4,13 +4,10 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const THEMES=[
- {id:'forest',name:'Forest Green',icon:'🌿',desc:'Original DailyFuel look'},
- {id:'minecraft',name:'Minecraft',icon:'⛏️',desc:'Blocky adventure energy'},
- {id:'avengers',name:'Avengers',icon:'🛡️',desc:'Heroic cinematic interface'},
- {id:'tfi',name:'TFI · Telugu Cinema',icon:'🎬',desc:'Mass, comedy and emotion'},
- {id:'hollywood',name:'Hollywood',icon:'🎞️',desc:'Big-screen atmosphere'},
- {id:'anime',name:'Anime',icon:'⚡',desc:'Colorful action energy'},
- {id:'minimal',name:'Minimal',icon:'◻️',desc:'Quiet and focused'}
+ {id:'minecraft',name:'Minecraft',icon:'⛏️',desc:'Blocky adventure universe'},
+ {id:'avengers',name:'Avengers',icon:'🛡️',desc:'Marvel-inspired hero universe'},
+ {id:'tfi',name:'TFI · Telugu Film Industry',icon:'🎬',desc:'Telugu cinema across every genre'},
+ {id:'hollywood',name:'Hollywood',icon:'🎞️',desc:'Hollywood movie universe'}
 ];
 const QUOTES={
  tfi:[
@@ -54,12 +51,12 @@ const SONGS={
 };
 const profileId=()=>localStorage.getItem('dailyfuel-v3-profiles-current')||'default';
 const key=()=> 'dailyfuel-universe:'+profileId();
-let prefs={theme:'forest',mood:'mixed',language:'auto',favorites:[]};
+let prefs={theme:'minecraft',mood:'mixed',language:'auto',favorites:[]};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}
 const dateKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 let quoteIndex=(dateKey()+String(prefs.theme).length)%((QUOTES[prefs.theme]||QUOTES.forest).length);
 function save(){localStorage.setItem(key(),JSON.stringify(prefs))}
-function applyTheme(){document.body.classList.remove(...THEMES.map(t=>'df-universe-'+t.id));if(prefs.theme!=='forest')document.body.classList.add('df-universe-'+prefs.theme);document.documentElement.dataset.dfUniverse=prefs.theme}
+function applyTheme(){document.body.classList.remove('df-universe-forest','df-universe-minimal',...THEMES.map(t=>'df-universe-'+t.id));document.body.classList.add('df-universe-'+(THEMES.some(t=>t.id===prefs.theme)?prefs.theme:'minecraft'));document.documentElement.dataset.dfUniverse=prefs.theme;syncThemeControls()}
 function quote(){const list=QUOTES[prefs.theme]||QUOTES.forest;return list[quoteIndex%list.length]}
 function paintQuote(){
  const old=$('#dailyQuoteText'),author=$('#dailyQuoteAuthor'),banner=$('.quote-banner');
@@ -71,9 +68,24 @@ function paintSong(){
  const el=$('#dfSongCard');if(!el)return;const list=SONGS[prefs.theme]||SONGS.forest;const idx=(dateKey()+prefs.theme.length)%list.length;const song=list[idx];const url='https://www.youtube.com/results?search_query='+encodeURIComponent(song[0]+' '+song[1]+' official audio');
  el.innerHTML='<div class="df-song-row"><div class="df-song-disc">♫</div><div class="df-song-copy"><div class="df-kicker">TODAY’S MOTIVATION TRACK</div><b>'+esc(song[0])+'</b><small>'+esc(song[1])+'</small></div><a class="df-song-open" href="'+url+'" target="_blank" rel="noopener">Find song ↗</a></div>';
 }
+function syncThemeControls(){
+ document.querySelectorAll('[data-df-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dfTheme===prefs.theme)));
+ const status=$('#appearanceThemeStatus'),chosen=THEMES.find(t=>t.id===prefs.theme);
+ if(status)status.textContent='Current universe: '+(chosen?chosen.name:'Minecraft');
+}
+function setTheme(id){
+ if(!THEMES.some(t=>t.id===id))return false;
+ prefs.theme=id;quoteIndex=(dateKey()+prefs.theme.length)%((QUOTES[prefs.theme]||QUOTES.tfi).length);
+ save();applyTheme();renderThemePicker();paintQuote();paintSong();syncThemeControls();
+ return true;
+}
 function renderThemePicker(){
- const el=$('#dfThemeGrid');if(!el)return;el.innerHTML=THEMES.map(t=>'<button type="button" class="df-theme-choice" data-universe="'+t.id+'" aria-pressed="'+(prefs.theme===t.id)+'"><span class="df-theme-icon">'+t.icon+'</span><span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span></button>').join('');
- el.querySelectorAll('[data-universe]').forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.universe;quoteIndex=(dateKey()+prefs.theme.length)%((QUOTES[prefs.theme]||QUOTES.forest).length);save();applyTheme();renderThemePicker();paintQuote();paintSong();});
+ const el=$('#dfThemeGrid');
+ if(el){
+  el.innerHTML=THEMES.map(t=>'<button type="button" class="df-theme-choice" data-universe="'+t.id+'" aria-pressed="'+(prefs.theme===t.id)+'"><span class="df-theme-icon">'+t.icon+'</span><span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span></button>').join('');
+  el.querySelectorAll('[data-universe]').forEach(b=>b.onclick=()=>setTheme(b.dataset.universe));
+ }
+ syncThemeControls();
 }
 function activePlan(){
  try{const ps=JSON.parse(localStorage.getItem('dailyfuel-v3-profiles')||'[]');const id=profileId();const p=ps.find(x=>x.id===id)||ps[0];const d=p?.data||JSON.parse(localStorage.getItem('dailyfuel-v16')||'{}');const today=new Date();const k=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');return (d?.mealPlan?.[k]||[]).map(x=>({name:x.name,slot:x.slot||'Meal'}));}catch(e){return []}
@@ -109,11 +121,7 @@ function setupCoachChat(){
 function inject(){
  const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q)}
  const top=$('.welcome');if(top&&!$('#dfSongCard')){const song=document.createElement('div');song.id='dfSongCard';song.className='df-universe-card';top.insertAdjacentElement('afterend',song)}
- const settings=$('#settingsView');if(settings&&!$('#dfUniverseSettings')){
-  const section=document.createElement('section');section.id='dfUniverseSettings';section.className='df-universe-card';
-  section.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">MAKE IT YOUR UNIVERSE</div><h2>App themes & motivation</h2><div class="df-universe-sub">Your theme controls the daily movie dialogue and music pick.</div></div><span style="font-size:26px">✦</span></div><div id="dfThemeGrid" class="df-theme-grid"></div><div class="df-universe-note">TFI rotates short, attributed dialogues from across Telugu cinema—funny, mass, thoughtful and motivational. Other universes use matching film lines or clearly labeled original theme-inspired messages.</div>';
-  const first=settings.querySelector('.welcome');if(first)first.insertAdjacentElement('afterend',section);else settings.prepend(section);
- }
+ const settings=$('#settingsView');
  if(settings&&!$('#dfFamilyShareSettings')){
   const family=document.createElement('section');family.id='dfFamilyShareSettings';family.className='df-universe-card';
   family.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">CONNECTED FAMILY EXPERIENCE</div><h2>Share a meal plan</h2><div class="df-universe-sub">Give a family member a simple meal-preparation page with Mom Mode.</div></div><span style="font-size:25px">🏡</span></div><div id="dfFamilyPlanSummary" class="df-family-status">Checking today’s saved meal plan…</div><div class="df-family-actions"><a class="df-family-primary" href="./family.html?preview=1">Preview family page ↗</a><button type="button" class="df-family-secondary" id="dfCopyFamilyPlan">Copy meal-plan summary</button><button type="button" class="df-family-secondary" disabled title="Configure the secure cloud backend first">Create private invite · setup needed</button></div><div class="df-universe-note"><b>Secure link status: not connected.</b> This repository currently stores profiles on this device only. A permanent cross-device invitation, passcode verification, automatic updates and push notifications need a configured cloud backend. DailyFuel will not pretend a local preview is a real private share.</div>';
@@ -123,8 +131,8 @@ function inject(){
  const summary=$('#dfFamilyPlanSummary');if(summary){const p=activePlan();summary.textContent=p.length?'Today: '+p.map(x=>x.slot+': '+x.name).join(' · '):'No meal plan saved for today yet. Build one in Meal Planner to preview family sharing.'}
  const copy=$('#dfCopyFamilyPlan');if(copy)copy.onclick=async()=>{const p=activePlan();const txt=p.length?p.map(x=>x.slot+': '+x.name).join('\n'):'No meal plan saved for today.';try{await navigator.clipboard.writeText(txt);if(window.showToast)showToast('Meal summary copied');else alert('Meal summary copied')}catch(e){alert(txt)}};
  const next=$('#nextQuoteBtn');if(next){next.addEventListener('click',()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()});}
- let seen=profileId();setInterval(()=>{if(profileId()!==seen){seen=profileId();try{prefs={theme:'forest',mood:'mixed',language:'auto',favorites:[],...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}applyTheme();renderThemePicker();paintQuote();paintSong()}},1500);
+ let seen=profileId();setInterval(()=>{if(profileId()!==seen){seen=profileId();try{prefs={theme:'minecraft',mood:'mixed',language:'auto',favorites:[],...JSON.parse(localStorage.getItem(key())||'{}')}}catch(e){}applyTheme();renderThemePicker();paintQuote();paintSong()}},1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
-window.DailyFuelUniverse={themes:THEMES,quotes:QUOTES,songs:SONGS};
+window.DailyFuelUniverse={themes:THEMES,quotes:QUOTES,songs:SONGS,setTheme,getTheme:()=>prefs.theme};
 })();
