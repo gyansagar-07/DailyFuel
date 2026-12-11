@@ -32,3 +32,21 @@ The GitHub Actions workflow deploys the repository root to GitHub Pages when cha
 - The optional profile PIN is a convenience gate, not strong device encryption.
 - Calorie and weight-loss estimates are not a medical prescription. The coach does not apply a plan when its basic safety checks flag a high-risk goal.
 - Food estimates depend on the ingredients, brands, cooking method and measured portion.
+
+## v3.1.0 — Universe themes and family experience preview
+
+- Added selectable Forest Green, Minecraft-inspired, Avengers-inspired, TFI/Telugu cinema, Hollywood-inspired, Anime-inspired and Minimal themes.
+- The selected universe controls the dashboard's daily motivation line and a matching song recommendation. TFI mode rotates short dialogue excerpts across Telugu films, with movie/character attribution and a humorous, mass or thoughtful mood label. Some universes use clearly labeled DailyFuel-original inspired lines.
+- Added saved quote favorites and a daily song card that opens a search in YouTube rather than attempting unlicensed in-app playback.
+- Added a separate mobile-first family.html experience preview with a passcode gate, today's sample meal cards, Telugu/English/Hindi voice ingredient input, rule-based sample substitutions and a grocery list.
+- Added a settings card in the main app to preview the family page and copy today's locally saved meal-plan summary.
+
+### Family sharing integration status
+
+The family page in this release is a UI preview, not a live private sharing service. The existing app stores user profiles and meal plans in browser localStorage. A permanent cross-device invitation link, server-verified passcode, automatic plan updates, family push notifications, and owner-controlled revocation require a configured cloud backend and authenticated owner accounts. The app intentionally does not generate a fake share link or claim that a local preview is private. The preview passcode is displayed on the page and must never be reused for real data.
+
+### Theme quote and music notes
+
+- Movie dialogue excerpts are kept short and attributed where known. The quote catalogue is a starter set and should be expanded with properly verified attribution and rights review.
+- Song cards link to provider search results; DailyFuel does not stream or bundle commercial music.
+- Theme artwork should use original inspired visual design or appropriately licensed assets, not copied movie posters, franchise logos or unlicensed character artwork.
