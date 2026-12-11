@@ -63,7 +63,7 @@ if(!THEMES.some(t=>t.id===prefs.theme))prefs.theme='minecraft';
 const dateKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 let quoteIndex=(dateKey()+String(prefs.theme).length)%((QUOTES[prefs.theme]||QUOTES.forest).length);
 function save(){localStorage.setItem(key(),JSON.stringify(prefs))}
-function applyTheme(){document.body.classList.remove('df-universe-forest','df-universe-minimal',...THEMES.map(t=>'df-universe-'+t.id));document.body.classList.add('df-universe-'+(THEMES.some(t=>t.id===prefs.theme)?prefs.theme:'minecraft'));document.documentElement.dataset.dfUniverse=prefs.theme;syncThemeControls()}
+function applyTheme(){document.body.classList.remove('df-universe-forest','df-universe-minimal',...THEMES.map(t=>'df-universe-'+t.id));document.body.classList.add('df-universe-'+(THEMES.some(t=>t.id===prefs.theme)?prefs.theme:'minecraft'));document.documentElement.dataset.dfUniverse=prefs.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=({minecraft:'#477a35',avengers:'#101720',tfi:'#57251f',hollywood:'#101114'})[prefs.theme]||'#477a35';syncThemeControls()}
 function quote(){const list=QUOTES[prefs.theme]||QUOTES.forest;return list[quoteIndex%list.length]}
 function paintQuote(){
  const old=$('#dailyQuoteText'),author=$('#dailyQuoteAuthor'),banner=$('.quote-banner');
