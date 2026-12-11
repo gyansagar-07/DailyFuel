@@ -78,15 +78,15 @@ function paintSong(){
 function syncThemeControls(){
  document.querySelectorAll('[data-df-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dfTheme===prefs.theme)));
  const chosen=THEMES.find(t=>t.id===prefs.theme);
- const topSelect=$('#topUniverseSelect');if(topSelect)topSelect.value=prefs.theme;
+ const trigger=$('#dfThemeMenuButton');if(trigger){trigger.setAttribute('aria-label','Change theme. Current: '+(chosen?chosen.name:'Minecraft'));trigger.dataset.theme=prefs.theme;}
  const status=$('#appearanceThemeStatus');if(status)status.textContent='Current universe: '+(chosen?chosen.name:'Minecraft');
- const rail=$('#topUniverseCharacters');
- if(rail){const list=CHARACTERS[prefs.theme]||[];rail.innerHTML='<span class="character-label">FEATURED</span>'+list.map(x=>'<span class="theme-character"><i>'+x[0]+'</i><b>'+esc(x[1])+'</b></span>').join('');}
+ const buddy=$('#dfScrollBuddy');if(buddy){const first=(CHARACTERS[prefs.theme]||[])[0]||['✦','DailyFuel'];const icon=buddy.querySelector('.df-buddy-theme');const label=buddy.querySelector('.df-buddy-name');if(icon)icon.textContent=first[0];if(label)label.textContent=first[1];}
 }
 function setTheme(id){
  if(!THEMES.some(t=>t.id===id))return false;
  prefs.theme=id;quoteIndex=(dateKey()+prefs.theme.length)%((QUOTES[prefs.theme]||QUOTES.tfi).length);
  save();applyTheme();renderThemePicker();paintQuote();paintSong();syncThemeControls();
+ const menu=$('#dfThemeMenu'),button=$('#dfThemeMenuButton');if(menu)menu.hidden=true;if(button)button.setAttribute('aria-expanded','false');
  return true;
 }
 function renderThemePicker(){
@@ -128,6 +128,16 @@ function setupCoachChat(){
  panel.querySelectorAll('[data-coach-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.coachPrompt)));
 }
 
+function mountScrollBuddy(){
+ if($('#dfScrollBuddy'))return;
+ const buddy=document.createElement('aside');buddy.id='dfScrollBuddy';buddy.className='df-scroll-buddy';buddy.setAttribute('aria-label','DailyFuel theme companion');
+ buddy.innerHTML='<span class="df-buddy-theme">✦</span><span class="df-buddy-name">DailyFuel</span><span class="df-stickman"><i class="df-stick-head"></i><i class="df-stick-body"></i><i class="df-stick-arm df-stick-arm-left"></i><i class="df-stick-arm df-stick-arm-right"></i><i class="df-stick-leg df-stick-leg-left"></i><i class="df-stick-leg df-stick-leg-right"></i></span>';
+ document.body.appendChild(buddy);
+ let queued=false;
+ const move=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);const progress=Math.min(1,Math.max(0,scrollY/max));const top=72+progress*Math.max(0,innerHeight-175);buddy.style.top=top+'px';buddy.classList.toggle('is-scrolling',scrollY>4);});};
+ addEventListener('scroll',move,{passive:true});addEventListener('resize',move);move();
+}
+
 function inject(){
  const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q)}
  const top=$('.welcome');if(top&&!$('#dfSongCard')){const song=document.createElement('div');song.id='dfSongCard';song.className='df-universe-card';top.insertAdjacentElement('afterend',song)}
@@ -137,7 +147,14 @@ function inject(){
   family.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">CONNECTED FAMILY EXPERIENCE</div><h2>Share a meal plan</h2><div class="df-universe-sub">Give a family member a simple meal-preparation page with Mom Mode.</div></div><span style="font-size:25px">🏡</span></div><div id="dfFamilyPlanSummary" class="df-family-status">Checking today’s saved meal plan…</div><div class="df-family-actions"><a class="df-family-primary" href="./family.html?preview=1">Preview family page ↗</a><button type="button" class="df-family-secondary" id="dfCopyFamilyPlan">Copy meal-plan summary</button><button type="button" class="df-family-secondary" disabled title="Configure the secure cloud backend first">Create private invite · setup needed</button></div><div class="df-universe-note"><b>Secure link status: not connected.</b> This repository currently stores profiles on this device only. A permanent cross-device invitation, passcode verification, automatic updates and push notifications need a configured cloud backend. DailyFuel will not pretend a local preview is a real private share.</div>';
   settings.appendChild(family);
  }
- const topSelect=$('#topUniverseSelect');if(topSelect)topSelect.addEventListener('change',()=>setTheme(topSelect.value));
+ const menu=$('#dfThemeMenu'),trigger=$('#dfThemeMenuButton');
+ if(menu&&trigger){
+  trigger.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
+  menu.addEventListener('click',e=>e.stopPropagation());
+  document.addEventListener('click',()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
+ }
+ mountScrollBuddy();
  renderThemePicker();applyTheme();paintQuote();paintSong();setupCoachChat();
  const summary=$('#dfFamilyPlanSummary');if(summary){const p=activePlan();summary.textContent=p.length?'Today: '+p.map(x=>x.slot+': '+x.name).join(' · '):'No meal plan saved for today yet. Build one in Meal Planner to preview family sharing.'}
  const copy=$('#dfCopyFamilyPlan');if(copy)copy.onclick=async()=>{const p=activePlan();const txt=p.length?p.map(x=>x.slot+': '+x.name).join('\n'):'No meal plan saved for today.';try{await navigator.clipboard.writeText(txt);if(window.showToast)showToast('Meal summary copied');else alert('Meal summary copied')}catch(e){alert(txt)}};
