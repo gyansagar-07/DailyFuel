@@ -1114,6 +1114,7 @@ function renderProfile(){
   renderAvatar($('#settingsAvatarPreview'),p.avatar,displayNick);
   $('#settingsUsernameInput').value=p.username||'';
   $('#settingsNicknameInput').value=p.nickname||'';
+  if($('#settingsProfilePin'))$('#settingsProfilePin').value='';
 
   if(displayNick){
     $('#welcomeEyebrow').textContent=`WELCOME BACK, ${displayNick.toUpperCase()}`;
