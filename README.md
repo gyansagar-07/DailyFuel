@@ -33,7 +33,7 @@ The GitHub Actions workflow deploys the repository root to GitHub Pages when cha
 - Calorie and weight-loss estimates are not a medical prescription. The coach does not apply a plan when its basic safety checks flag a high-risk goal.
 - Food estimates depend on the ingredients, brands, cooking method and measured portion.
 
-## v3.1.2 — Universe themes, coach chat and family experience preview
+## v3.1.3 — Universe themes, coach chat and family experience preview
 
 - Added selectable Forest Green, Minecraft-inspired, Avengers-inspired, TFI/Telugu cinema, Hollywood-inspired, Anime-inspired and Minimal themes.
 - The selected universe controls the dashboard's daily motivation line and a matching song recommendation. TFI mode rotates short dialogue excerpts across Telugu films, with movie/character attribution and a humorous, mass or thoughtful mood label. Some universes use clearly labeled DailyFuel-original inspired lines.
