@@ -755,23 +755,22 @@ button{cursor:pointer}
       <p>Update your photo, username, and nickname, customize nutrition targets, or install DailyFuel as a standalone web app / Android APK.</p>
     </div>
 
-    <!-- APPEARANCE SETTINGS: QUICK THEME SWITCHER -->
+    <!-- APP UNIVERSE SELECTOR: REAL THEME CONTROLS -->
     <section class="card" id="appearanceSettings" style="margin-bottom:14px">
-      <div class="eyebrow">PERSONALIZE YOUR APP</div>
-      <h2 style="font-size:18px;margin:4px 0">Appearance & themes</h2>
-      <p class="muted" style="margin-bottom:12px">Choose how DailyFuel looks. Your choice is saved on this device.</p>
-      <div id="appearanceThemeOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px">
-        <button type="button" data-df-theme="forest" class="df-theme-option">🌿 <b>Forest Green</b><small>DailyFuel classic</small></button>
-        <button type="button" data-df-theme="biscuit" class="df-theme-option">☕ <b>Warm Biscuit</b><small>Soft and elegant</small></button>
-        <button type="button" data-df-theme="midnight" class="df-theme-option">🌙 <b>Midnight</b><small>Dark and focused</small></button>
-        <button type="button" data-df-theme="ocean" class="df-theme-option">🌊 <b>Ocean Blue</b><small>Cool and calm</small></button>
-        <button type="button" data-df-theme="lavender" class="df-theme-option">💜 <b>Lavender</b><small>Light and gentle</small></button>
+      <div class="eyebrow">PERSONALIZE DAILYFUEL</div>
+      <h2 style="font-size:18px;margin:4px 0">Choose your universe</h2>
+      <p class="muted" style="margin-bottom:12px">Each universe applies its own visual style and matching daily motivation.</p>
+      <div id="appearanceThemeOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+        <button type="button" data-df-theme="minecraft" class="df-theme-option" aria-pressed="false">⛏️ <b>Minecraft</b><small>Blocky adventure universe</small></button>
+        <button type="button" data-df-theme="avengers" class="df-theme-option" aria-pressed="false">🛡️ <b>Avengers</b><small>Heroic cinematic universe</small></button>
+        <button type="button" data-df-theme="tfi" class="df-theme-option" aria-pressed="false">🎬 <b>TFI</b><small>Entire Telugu film industry</small></button>
+        <button type="button" data-df-theme="hollywood" class="df-theme-option" aria-pressed="false">🎞️ <b>Hollywood</b><small>Hollywood movie universe</small></button>
       </div>
-      <div class="muted" id="appearanceThemeStatus" style="margin-top:10px">Current appearance: Forest Green</div>
+      <div class="muted" id="appearanceThemeStatus" style="margin-top:10px">Loading saved universe…</div>
     </section>
     <style>
-      .df-theme-option{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font-size:18px;min-height:82px}
-      .df-theme-option b{font-size:12px}.df-theme-option small{font-size:10px;color:var(--muted)}
+      .df-theme-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font-size:22px;min-height:94px;cursor:pointer}
+      .df-theme-option b{font-size:13px}.df-theme-option small{font-size:10px;color:var(--muted)}
       .df-theme-option[aria-pressed="true"]{outline:2px solid var(--accent);border-color:var(--accent);background:var(--pale)}
     </style>
     <!-- USER PROFILE SETTINGS CARD -->
@@ -2029,18 +2028,8 @@ if(state.profile.onboarded){
 <script src="./dailyfuel-v3.js"></script>
 <script src="./dailyfuel-universe.js"></script>
 <script>
-(()=>{const themes={
- forest:{label:'Forest Green',vars:{'--bg':'#edf4ee','--surface':'#ffffff','--surface2':'#e2eee5','--ink':'#20372c','--muted':'#64766b','--accent':'#286347','--accent2':'#70a987','--pale':'#d4e7d9','--line':'#cbdccf','--shadow':'0 10px 28px rgba(30,65,45,.08)'}},
- biscuit:{label:'Warm Biscuit',vars:{'--bg':'#f4ece1','--surface':'#fffcf7','--surface2':'#f8f1e7','--ink':'#2c1e16','--muted':'#7d6b5d','--accent':'#6b442a','--accent2':'#b87a4b','--pale':'#efe2d2','--line':'#e5d8c8','--shadow':'0 10px 28px rgba(44,30,22,.06)'}},
- midnight:{label:'Midnight',vars:{'--bg':'#101820','--surface':'#1a2732','--surface2':'#233542','--ink':'#edf4f5','--muted':'#a7b8bf','--accent':'#56a88a','--accent2':'#9bcdb8','--pale':'#304b4b','--line':'#3a515a','--shadow':'0 12px 32px rgba(0,0,0,.28)'}},
- ocean:{label:'Ocean Blue',vars:{'--bg':'#eaf2f7','--surface':'#ffffff','--surface2':'#e2edf5','--ink':'#1c3040','--muted':'#617789','--accent':'#286b91','--accent2':'#58a5bd','--pale':'#d3e5ef','--line':'#cbdde8','--shadow':'0 10px 28px rgba(30,75,110,.08)'}},
- lavender:{label:'Lavender',vars:{'--bg':'#f1eff8','--surface':'#ffffff','--surface2':'#e9e5f4','--ink':'#302a45','--muted':'#77718e','--accent':'#6654a8','--accent2':'#a38bd0','--pale':'#dfd8f0','--line':'#d9d2e9','--shadow':'0 10px 28px rgba(75,61,145,.08)'}}
- };
- const root=document.documentElement,store='dailyfuel-appearance-theme';
- function apply(id){const t=themes[id]||themes.forest;Object.entries(t.vars).forEach(([k,v])=>root.style.setProperty(k,v));root.dataset.appearanceTheme=id;document.querySelectorAll('[data-df-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dfTheme===id)));const s=document.getElementById('appearanceThemeStatus');if(s)s.textContent='Current appearance: '+t.label;try{localStorage.setItem(store,id)}catch(e){}}
- function init(){let id='forest';try{id=localStorage.getItem(store)||'forest'}catch(e){}apply(id);document.querySelectorAll('[data-df-theme]').forEach(b=>b.addEventListener('click',()=>apply(b.dataset.dfTheme)));}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
+(()=>{function bind(){const api=window.DailyFuelUniverse;if(!api)return;document.querySelectorAll('[data-df-theme]').forEach(button=>{button.addEventListener('click',()=>api.setTheme(button.dataset.dfTheme));});const current=api.getTheme();document.querySelectorAll('[data-df-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dfTheme===current)));const status=document.getElementById('appearanceThemeStatus');if(status){const names={minecraft:'Minecraft',avengers:'Avengers',tfi:'TFI · Telugu Film Industry',hollywood:'Hollywood'};status.textContent='Current universe: '+(names[current]||'Minecraft');}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();})();
 </script>
 
 </body>
