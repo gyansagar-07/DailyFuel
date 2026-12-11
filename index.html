@@ -1814,7 +1814,7 @@ document.body.addEventListener('click',e=>{
   const plateLog=e.target.closest('[data-plate-log]');
   if(plateLog){const m=meals[+plateLog.dataset.plateLog];closeMealPlate();if(m){getScaledMealItems(m).forEach(({food,qty})=>state.logs.push({...food,qty,slot:m.slot}));save();render();toast('Logged '+m.name)}return;}
   const plateCustom=e.target.closest('[data-plate-customize]');
-  if(plateCustom){const m=meals[+plateCustom.dataset.plateCustomize];closeMealPlate();if(m){tray=getScaledMealItems(m).map(({food,qty})=>({...food,qty}));$('#slotSelect').value=m.slot;renderTray();showView('foodView');toast('Loaded '+m.name+' into your plate builder')}return;}
+  if(plateCustom){const m=meals[+plateCustom.dataset.plateCustomize];closeMealPlate();if(m){tray=getScaledMealItems(m).map(({food,qty})=>({...food,qty}));$('#slotSelect').value=m.slot;renderTray();showFoodLog();toast('Loaded '+m.name+' into your plate builder')}return;}
   const openLogged=e.target.closest('[data-open-logged]');
   if(openLogged&&!e.target.closest('button')){const x=state.logs[+openLogged.dataset.openLogged];if(x)openMealPlate([x],x.name,x.slot,-1,true);return;}
   const openSuggested=e.target.closest('[data-open-meal]');
@@ -1829,7 +1829,7 @@ document.body.addEventListener('click',e=>{
   const rem=e.target.closest('[data-remove]');
   if(rem){state.logs.splice(+rem.dataset.remove,1);save();render();return;}
   const slotBtn=e.target.closest('[data-add-slot]');
-  if(slotBtn){$('#slotSelect').value=slotBtn.dataset.addSlot;showView('foodView');return;}
+  if(slotBtn){$('#slotSelect').value=slotBtn.dataset.addSlot;showFoodLog();return;}
   const mealBtn=e.target.closest('[data-meal]');
   if(mealBtn){
     const m=meals[+mealBtn.dataset.meal];
@@ -1842,7 +1842,7 @@ document.body.addEventListener('click',e=>{
     tray=getScaledMealItems(m).map(({food,qty})=>({...food,qty}));
     $('#slotSelect').value=m.slot;
     renderTray();
-    showView('foodView');
+    showFoodLog();
     toast(`Loaded "${m.name}" into tray—adjust quantities or add any dish!`);
   }
 });
@@ -2079,6 +2079,7 @@ function showView(id){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
   window.scrollTo({top:0,behavior:'smooth'});
 }
+function showFoodLog(){showView('foodView');document.querySelector('[data-food-pane="log"]')?.click();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showView(b.dataset.tab));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
 
