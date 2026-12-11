@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#173d32",
-  "theme_color": "#173d32",
+  "background_color": "#e9f0df",
+  "theme_color": "#477a35",
   "icons": [
     {
       "src": "./icons/dailyfuel.svg",
