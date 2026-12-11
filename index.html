@@ -1844,6 +1844,14 @@ document.body.addEventListener('click',e=>{
     toast(`Loaded "${m.name}" into tray—adjust quantities or add any dish!`);
   }
 });
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const card=e.target.closest('[data-open-meal],[data-open-logged]');
+ if(!card||e.target.closest('button'))return;
+ e.preventDefault();
+ if(card.dataset.openLogged!==undefined){const x=state.logs[+card.dataset.openLogged];if(x)openMealPlate([x],x.name,x.slot,-1,true);return;}
+ const i=+card.dataset.openMeal,m=meals[i];if(m)openMealPlate(getScaledMealItems(m).map(({food,qty})=>({...food,qty})),m.name,m.slot,i,false);
+});
 
 function logWaterAmount(ml){
   if(!ml||ml<=0)return;
