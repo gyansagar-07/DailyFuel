@@ -17,7 +17,9 @@ const QUOTES={
   {q:'ఎక్కడ నెగ్గాలో కాదు, ఎక్కడ తగ్గాలో తెలిసినోడు గొప్పోడు.',en:'Greatness is knowing when to step back, not only when to win.',movie:'అత్తారింటికి దారేది · Attarintiki Daredi',by:'MS Narayana’s character',mood:'WISDOM'},
   {q:'నాకు తిక్క లేస్తే, చీమ అయినా ఒక్కటే… సీఎం అయినా ఒక్కటే.',en:'A playful reminder not to be intimidated by big titles.',movie:'కెమెరామెన్ గంగతో రాంబాబు · Cameraman Ganga Tho Rambabu',by:'Rambabu · Pawan Kalyan',mood:'FUNNY PUNCH'},
   {q:'ఒక్కసారి కమిట్ అయితే…',en:'Once you commit, stay committed. Finish today’s promise to yourself.',movie:'పోకిరి · Pokiri',by:'Pandu · Mahesh Babu',mood:'COMMITMENT'},
-  {q:'నాకు నచ్చకపోతే అది వాళ్ల ప్రాబ్లం, నా ప్రాబ్లం కాదు.',en:'A confidence-first reminder: keep showing up for your own goals.',movie:'చిరునవ్వుతో · Chiru Navvutho',by:'Venu',mood:'CONFIDENCE'}
+  {q:'నేను ఒకరికి నచ్చకపోతే అది వాళ్ల ప్రాబ్లం, నా ప్రాబ్లం కాదు.',en:'A confidence-first reminder: keep showing up for your own goals.',movie:'చిరునవ్వుతో · Chiru Navvutho',by:'Venu',mood:'CONFIDENCE'},
+  {q:'నాకు కొంచెం తిక్కుంది, దానికో లెక్కుంది.',en:'A cheeky reminder: be confidently yourself, but keep your habits consistent.',movie:'గబ్బర్ సింగ్ · Gabbar Singh',by:'Gabbar Singh · Pawan Kalyan',mood:'FUNNY PUNCH'},
+  {q:'తగ్గేదే లే!',en:'When the plan gets tough, keep your commitment—without ignoring recovery.',movie:'పుష్ప: ది రైజ్ · Pushpa: The Rise',by:'Pushpa Raj · Allu Arjun',mood:'MASS MOTIVATION'}
  ],
  avengers:[
   {q:'I can do this all day.',en:'One more steady effort. Consistency beats one heroic day.',movie:'Captain America: The First Avenger',by:'Steve Rogers',mood:'RESILIENCE'},
