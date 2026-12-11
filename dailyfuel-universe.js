@@ -78,6 +78,34 @@ function renderThemePicker(){
 function activePlan(){
  try{const ps=JSON.parse(localStorage.getItem('dailyfuel-v3-profiles')||'[]');const id=profileId();const p=ps.find(x=>x.id===id)||ps[0];const d=p?.data||JSON.parse(localStorage.getItem('dailyfuel-v16')||'{}');const today=new Date();const k=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');return (d?.mealPlan?.[k]||[]).map(x=>({name:x.name,slot:x.slot||'Meal'}));}catch(e){return []}
 }
+
+function activeData(){
+ try{const ps=JSON.parse(localStorage.getItem('dailyfuel-v3-profiles')||'[]');const p=ps.find(x=>x.id===profileId())||ps[0];return p?.data||JSON.parse(localStorage.getItem('dailyfuel-v16')||'{}')}catch(e){return {}}
+}
+function coachReply(message){
+ const d=activeData(),logs=d.logs||[],goal=Number(d.goal)||0,proteinGoal=Number(d.proteinGoal)||0;
+ const kcal=logs.reduce((n,x)=>n+(Number(x.kcal)||0)*(Number(x.qty)||1),0);
+ const protein=logs.reduce((n,x)=>n+(Number(x.p)||0)*(Number(x.qty)||1),0);
+ const q=message.toLowerCase();
+ if(/protein/.test(q))return proteinGoal?'You have logged about '+Math.round(protein)+' g protein. Your saved target is '+proteinGoal+' g, so approximately '+Math.max(0,Math.round(proteinGoal-protein))+' g remains. Food estimates depend on the portions you log.':'Your protein target is not set yet. Complete the Fitness Coach assessment and save a target first.';
+ if(/calorie|calories|kcal|remaining|left/.test(q))return goal?'You have logged about '+Math.round(kcal)+' kcal against your saved '+goal+' kcal target. That leaves approximately '+Math.max(0,Math.round(goal-kcal))+' kcal. Treat this as a tracking estimate, not a strict limit.':'Your calorie target is not set yet. Complete the Fitness Coach assessment first.';
+ if(/meal plan|today|breakfast|lunch|dinner/.test(q)){const plan=d.mealPlan?.[(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')})()]||[];return plan.length?'Your saved plan: '+plan.map(x=>(x.slot||'Meal')+' — '+x.name).join('; ')+'. Review portions before preparing.':'I cannot see a saved plan for today yet. Open Meal Planner, build a plan from available foods, then come back here.'}
+ if(/replace|instead|ingredient|soya|paneer|chicken/.test(q))return 'Tell me the ingredients you have in Mom Mode. I can show a practical local substitution preview there. Open the Kitchen tab and use Speak ingredients or type them.';
+ if(/weight|progress|lose|gain/.test(q))return 'Use your latest morning and evening weight entries in Progress. Weight changes are noisy day to day; compare weekly trends rather than one reading.';
+ return 'I can currently answer from your saved local food logs, calorie and protein targets, and meal plan. Try asking “How much protein is left?”, “How many calories have I logged?”, or “What is today’s meal plan?”. Full open-ended AI coaching needs a connected AI service.';
+}
+function setupCoachChat(){
+ const view=$('#coachView');if(!view||$('#dfCoachChatPanel'))return;
+ const panel=document.createElement('div');panel.id='dfCoachChatPanel';panel.className='df-universe-card';
+ panel.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">YOUR DAILYFUEL ASSISTANT</div><h2>Coach chat</h2><div class="df-universe-sub">Ask about your saved nutrition targets, food log or meal plan.</div></div><span style="font-size:25px">💬</span></div><div id="dfCoachMessages" class="df-chat-messages" aria-live="polite"><div class="df-chat-bubble coach">Hi! I can help you review today’s saved calories, protein and meal plan. What would you like to check?</div></div><div class="df-chat-prompts"><button type="button" data-coach-prompt="How much protein is left today?">Protein left?</button><button type="button" data-coach-prompt="How many calories have I logged?">Calories logged?</button><button type="button" data-coach-prompt="What is today's meal plan?">Today's meals</button></div><form id="dfCoachChatForm" class="df-chat-form"><input id="dfCoachChatInput" maxlength="300" placeholder="Ask your coach…" autocomplete="off"><button type="submit">Send</button></form><div class="df-universe-note">Local guidance preview: replies use data saved on this device. A hosted AI connection is still needed for open-ended AI conversations and generated plans.</div>';
+ view.appendChild(panel);
+ const messages=$('#dfCoachMessages');
+ function add(text,who){const b=document.createElement('div');b.className='df-chat-bubble '+who;b.textContent=text;messages.appendChild(b);messages.scrollTop=messages.scrollHeight}
+ function send(value){const msg=String(value||'').trim();if(!msg)return;add(msg,'user');add(coachReply(msg),'coach');$('#dfCoachChatInput').value=''}
+ $('#dfCoachChatForm').addEventListener('submit',e=>{e.preventDefault();send($('#dfCoachChatInput').value)});
+ panel.querySelectorAll('[data-coach-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.coachPrompt)));
+}
+
 function inject(){
  const quoteBanner=$('.quote-banner');if(quoteBanner&&!$('#dfUniverseQuote')){const q=document.createElement('div');q.id='dfUniverseQuote';q.className='df-universe-quote';quoteBanner.replaceWith(q)}
  const top=$('.welcome');if(top&&!$('#dfSongCard')){const song=document.createElement('div');song.id='dfSongCard';song.className='df-universe-card';top.insertAdjacentElement('afterend',song)}
@@ -91,7 +119,7 @@ function inject(){
   family.innerHTML='<div class="df-universe-head"><div><div class="df-kicker">CONNECTED FAMILY EXPERIENCE</div><h2>Share a meal plan</h2><div class="df-universe-sub">Give a family member a simple meal-preparation page with Mom Mode.</div></div><span style="font-size:25px">🏡</span></div><div id="dfFamilyPlanSummary" class="df-family-status">Checking today’s saved meal plan…</div><div class="df-family-actions"><a class="df-family-primary" href="./family.html?preview=1">Preview family page ↗</a><button type="button" class="df-family-secondary" id="dfCopyFamilyPlan">Copy meal-plan summary</button><button type="button" class="df-family-secondary" disabled title="Configure the secure cloud backend first">Create private invite · setup needed</button></div><div class="df-universe-note"><b>Secure link status: not connected.</b> This repository currently stores profiles on this device only. A permanent cross-device invitation, passcode verification, automatic updates and push notifications need a configured cloud backend. DailyFuel will not pretend a local preview is a real private share.</div>';
   settings.appendChild(family);
  }
- renderThemePicker();applyTheme();paintQuote();paintSong();
+ renderThemePicker();applyTheme();paintQuote();paintSong();setupCoachChat();
  const summary=$('#dfFamilyPlanSummary');if(summary){const p=activePlan();summary.textContent=p.length?'Today: '+p.map(x=>x.slot+': '+x.name).join(' · '):'No meal plan saved for today yet. Build one in Meal Planner to preview family sharing.'}
  const copy=$('#dfCopyFamilyPlan');if(copy)copy.onclick=async()=>{const p=activePlan();const txt=p.length?p.map(x=>x.slot+': '+x.name).join('\n'):'No meal plan saved for today.';try{await navigator.clipboard.writeText(txt);if(window.showToast)showToast('Meal summary copied');else alert('Meal summary copied')}catch(e){alert(txt)}};
  const next=$('#nextQuoteBtn');if(next){next.addEventListener('click',()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()});}
