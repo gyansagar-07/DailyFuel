@@ -334,6 +334,17 @@ button{cursor:pointer}
     </div>
   </header>
 
+  <section class="top-universe-bar" aria-label="Change DailyFuel universe">
+    <label for="topUniverseSelect">THEME</label>
+    <select id="topUniverseSelect" aria-label="Choose theme">
+      <option value="minecraft">⛏️ Minecraft</option>
+      <option value="avengers">🛡️ Avengers</option>
+      <option value="tfi">🎬 TFI</option>
+      <option value="hollywood">🎞️ Hollywood</option>
+    </select>
+    <div id="topUniverseCharacters" class="top-universe-characters" aria-live="polite"></div>
+  </section>
+
   <!-- DASHBOARD GITHUB UPDATE NOTIFICATION BANNER -->
   <div class="update-banner" id="updateBanner" role="button" tabindex="0">
     <div>
@@ -755,24 +766,7 @@ button{cursor:pointer}
       <p>Update your photo, username, and nickname, customize nutrition targets, or install DailyFuel as a standalone web app / Android APK.</p>
     </div>
 
-    <!-- APP UNIVERSE SELECTOR: REAL THEME CONTROLS -->
-    <section class="card" id="appearanceSettings" style="margin-bottom:14px">
-      <div class="eyebrow">PERSONALIZE DAILYFUEL</div>
-      <h2 style="font-size:18px;margin:4px 0">Choose your universe</h2>
-      <p class="muted" style="margin-bottom:12px">Each universe applies its own visual style and matching daily motivation.</p>
-      <div id="appearanceThemeOptions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
-        <button type="button" data-df-theme="minecraft" class="df-theme-option" aria-pressed="false">⛏️ <b>Minecraft</b><small>Blocky adventure universe</small></button>
-        <button type="button" data-df-theme="avengers" class="df-theme-option" aria-pressed="false">🛡️ <b>Avengers</b><small>Heroic cinematic universe</small></button>
-        <button type="button" data-df-theme="tfi" class="df-theme-option" aria-pressed="false">🎬 <b>TFI</b><small>Entire Telugu film industry</small></button>
-        <button type="button" data-df-theme="hollywood" class="df-theme-option" aria-pressed="false">🎞️ <b>Hollywood</b><small>Hollywood movie universe</small></button>
-      </div>
-      <div class="muted" id="appearanceThemeStatus" style="margin-top:10px">Loading saved universe…</div>
-    </section>
-    <style>
-      .df-theme-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font-size:22px;min-height:94px;cursor:pointer}
-      .df-theme-option b{font-size:13px}.df-theme-option small{font-size:10px;color:var(--muted)}
-      .df-theme-option[aria-pressed="true"]{outline:2px solid var(--accent);border-color:var(--accent);background:var(--pale)}
-    </style>
+    <div class="notice" style="margin-bottom:14px">Change your DailyFuel universe anytime from the theme selector at the top of the app.</div>
     <!-- USER PROFILE SETTINGS CARD -->
     <div class="card" style="margin-bottom:14px">
       <div class="eyebrow">LOCAL USER PROFILE (NO PASSWORD REQUIRED)</div>
