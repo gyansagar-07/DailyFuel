@@ -36,3 +36,13 @@ body.df-universe-minimal{--bg:#f2f4f3;--surface:#fff;--surface2:#e9eeeb;--ink:#2
 .df-family-secondary{background:var(--pale);color:var(--ink)}
 .df-universe-note{font-size:10px;color:var(--muted);line-height:1.5;margin-top:9px}
 @media(min-width:700px){.df-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.df-chat-messages{display:grid;gap:8px;max-height:260px;overflow:auto;padding:10px;background:var(--surface2);border:1px solid var(--line);border-radius:15px}
+.df-chat-bubble{max-width:88%;padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.df-chat-bubble.coach{background:var(--surface);border:1px solid var(--line);color:var(--ink);justify-self:start}
+.df-chat-bubble.user{background:var(--accent);color:white;justify-self:end}
+.df-chat-prompts{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.df-chat-prompts button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:99px;padding:7px 10px;font-size:10px;font-weight:750}
+.df-chat-form{display:flex;gap:8px}
+.df-chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--surface);color:var(--ink)}
+.df-chat-form button{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:0 16px;font-size:11px;font-weight:850}
