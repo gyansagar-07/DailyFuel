@@ -51,3 +51,9 @@ The family page in this release is a UI preview, not a live private sharing serv
 - Movie dialogue excerpts are kept short and attributed where known. The quote catalogue is a starter set and should be expanded with properly verified attribution and rights review.
 - Song cards link to provider search results; DailyFuel does not stream or bundle commercial music.
 - Theme artwork should use original inspired visual design or appropriately licensed assets, not copied movie posters, franchise logos or unlicensed character artwork.
+
+
+### v3.1.4 update reliability fix
+- Corrected the app's internal version to match the published release.
+- Updated the service worker to prefer fresh hosted files while retaining offline cache fallback.
+- Added an explicit `SKIP_WAITING` message handler and refreshed the app shell cache.
