@@ -781,14 +781,17 @@ button{cursor:pointer}
           <input type="file" id="settingsPhotoInput" accept="image/*" style="display:none">
         </div>
       </div>
-      <form id="settingsProfileForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+      <form id="settingsProfileForm" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
         <label style="font-size:10px;font-weight:750;color:var(--muted)">Username
           <input id="settingsUsernameInput" class="field" placeholder="Enter your username" style="margin-top:5px">
         </label>
         <label style="font-size:10px;font-weight:750;color:var(--muted)">Nickname
           <input id="settingsNicknameInput" class="field" placeholder="Enter your nickname" style="margin-top:5px">
         </label>
-        <button type="submit" class="primary" style="padding:11px 16px">Save Profile</button>
+        <label style="font-size:10px;font-weight:750;color:var(--muted);grid-column:1/-1">Set or change profile passcode (optional)
+          <input id="settingsProfilePin" class="field" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" placeholder="Leave blank to keep your current passcode" style="margin-top:5px">
+        </label>
+        <button type="submit" class="primary" style="padding:11px 16px;grid-column:1/-1">Save Profile</button>
       </form>
     </div>
 
