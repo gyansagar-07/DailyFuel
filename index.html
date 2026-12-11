@@ -336,8 +336,8 @@ button{cursor:pointer}
   <!-- DASHBOARD GITHUB UPDATE NOTIFICATION BANNER -->
   <div class="update-banner" id="updateBanner" role="button" tabindex="0">
     <div>
-      <b id="bannerTitle">✨ New Update Available on GitHub!</b>
-      <small id="bannerSub">Tap here to open Settings and update to the newest version of DailyFuel.</small>
+      <b id="bannerTitle">✨ New DailyFuel update available!</b>
+      <small id="bannerSub">Tap here to install the newest version inside DailyFuel.</small>
     </div>
     <span class="cta">Update Now →</span>
   </div>
@@ -811,8 +811,8 @@ button{cursor:pointer}
         </div>
 
         <div class="app-box" id="updateBox">
-          <h3>🔄 Update Software (GitHub)</h3>
-          <p id="updateStatus">Installed: <b>v3.0.0</b>. Checks your GitHub deployment (<code>version.json</code> / latest commit) and updates without erasing your saved data.</p>
+          <h3>🔄 Update DailyFuel</h3>
+          <p id="updateStatus">Installed: <b>v3.0.1</b>. Checks for a new DailyFuel release and refreshes the app here without erasing your saved data.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="primary" id="checkUpdateBtn">Check &amp; Update Now</button>
           </div>
@@ -845,7 +845,7 @@ button{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.0.0';
+const APP_VERSION='3.0.1';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -1378,54 +1378,31 @@ function downloadCalendarAlarm(type){
 document.querySelectorAll('[data-ics-type]').forEach(b=>b.onclick=()=>downloadCalendarAlarm(b.dataset.icsType));
 
 async function checkForGitHubUpdates(silent=true){
-  let foundUpdate=false,remoteLabel='',downloadUrl='';
+  let foundUpdate=false,remoteLabel='';
   try{
-    if(location.protocol.startsWith('http')){
-      const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});
-      if(res.ok){
-        const data=await res.json();
-        if(data.version&&data.version!==APP_VERSION){
-          foundUpdate=true;
-          remoteLabel='v'+data.version;
-          downloadUrl=data.downloadUrl||location.href;
-        }
+    const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});
+    if(res.ok){
+      const data=await res.json();
+      if(data.version&&data.version!==APP_VERSION){
+        foundUpdate=true;
+        remoteLabel='v'+data.version;
       }
     }
-    let repo=(state.ghRepo||'').trim();
-    if(!repo&&location.hostname.endsWith('.github.io')){
-      const owner=location.hostname.split('.')[0];
-      const pathPart=location.pathname.split('/').filter(Boolean)[0];
-      if(owner&&pathPart)repo=`${owner}/${pathPart}`;
-    }
-    if(!foundUpdate&&repo&&repo.includes('/')){
-      const ghRes=await fetch(`https://api.github.com/repos/${repo}/commits?per_page=1`,{cache:'no-store'});
-      if(ghRes.ok){
-        const commits=await ghRes.json();
-        const sha=commits[0]?.sha?.slice(0,7);
-        const savedSha=localStorage.getItem('dailyfuel-gh-sha');
-        if(sha&&savedSha&&sha!==savedSha){
-          foundUpdate=true;
-          remoteLabel=`GitHub build (${sha})`;
-          downloadUrl=`https://github.com/${repo}`;
-        }else if(sha&&!savedSha){
-          localStorage.setItem('dailyfuel-gh-sha',sha);
-        }
-      }
-    }
-  }catch(e){}
-
+  }catch(e){
+    if(!silent)toast('Could not check for an update. Check your internet connection.');
+  }
   if(foundUpdate){
     state.latestRemoteVersion=remoteLabel;
-    state.remoteUpdateUrl=downloadUrl;
+    state.remoteUpdateUrl='';
     save();
-    $('#bannerTitle').textContent=`✨ Update Available (${remoteLabel}) on GitHub!`;
-    $('#bannerSub').textContent='Tap here to go to Settings and update to the newest DailyFuel version.';
+    $('#bannerTitle').textContent='✨ DailyFuel update available';
+    $('#bannerSub').textContent='Tap to install the latest version inside DailyFuel.';
     $('#updateBanner').classList.add('show');
     $('#updateBox').classList.add('highlight');
-    $('#updateStatus').innerHTML=`<b>New update detected (${remoteLabel})!</b> Click below to pull the latest version while keeping all your saved logs.`;
-    $('#checkUpdateBtn').textContent=`⬆ Update to ${remoteLabel}`;
+    $('#updateStatus').textContent='New DailyFuel release '+remoteLabel+' is ready. Update here without visiting GitHub.';
+    $('#checkUpdateBtn').textContent='⬆ Install '+remoteLabel;
   }else if(!silent){
-    toast(`You are on the latest version (v${APP_VERSION})`);
+    toast('DailyFuel v'+APP_VERSION+' is up to date.');
   }
   return foundUpdate;
 }
@@ -1951,31 +1928,43 @@ $('#ghRepoInput').onchange=e=>{state.ghRepo=e.target.value.trim();save();checkFo
 
 $('#checkUpdateBtn').onclick=async()=>{
   const btn=$('#checkUpdateBtn');
-  btn.textContent='Checking GitHub...';
   btn.disabled=true;
+  btn.textContent='Preparing update...';
+  $('#updateStatus').textContent='Checking the latest DailyFuel release...';
   const hasNew=await checkForGitHubUpdates(true);
   try{
-    if('caches' in window){
-      const keys=await caches.keys();
-      await Promise.all(keys.map(k=>caches.delete(k)));
-    }
     if('serviceWorker' in navigator){
       const regs=await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r=>r.update()));
+      const reg=regs.find(r=>new URL(r.scope).origin===location.origin);
+      if(reg){
+        let reloaded=false;
+        const reloadOnce=()=>{if(!reloaded){reloaded=true;location.reload()}};
+        navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
+        await reg.update();
+        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+        const worker=reg.installing;
+        if(worker){
+          await new Promise(resolve=>{
+            if(worker.state==='activated'||worker.state==='redundant')return resolve();
+            const onState=()=>{if(worker.state==='activated'||worker.state==='redundant'){worker.removeEventListener('statechange',onState);resolve()}};
+            worker.addEventListener('statechange',onState);
+            setTimeout(resolve,10000);
+          });
+        }
+        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+        setTimeout(reloadOnce,hasNew?1200:500);
+        return;
+      }
     }
-  }catch(e){}
+  }catch(e){console.warn('DailyFuel update failed:',e)}
   btn.disabled=false;
-  if(hasNew&&state.remoteUpdateUrl){
-    btn.textContent='Reloading Latest Version...';
-    toast(`Updating to ${state.latestRemoteVersion}...`);
-    setTimeout(()=>{
-      if(state.remoteUpdateUrl.startsWith('https://github.com/'))window.open(state.remoteUpdateUrl,'_blank');
-      else location.reload();
-    },700);
+  btn.textContent='Check & Update Now';
+  if(hasNew){
+    $('#updateStatus').textContent='A new release was found, but the browser could not activate it. Close and reopen DailyFuel while online.';
+    toast('Please reopen DailyFuel to finish updating.');
   }else{
-    btn.textContent='Check & Update Now';
-    $('#updateStatus').innerHTML=`Checked GitHub · Running latest <b>v${APP_VERSION}</b> (${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}). All saved data intact.`;
-    toast(`DailyFuel v${APP_VERSION} is up to date!`);
+    $('#updateStatus').textContent='DailyFuel v'+APP_VERSION+' is up to date. Your saved data is unchanged.';
+    toast('DailyFuel is up to date.');
   }
 };
 
