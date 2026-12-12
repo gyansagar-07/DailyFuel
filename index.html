@@ -521,43 +521,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
       </div>
     </div>
 
-    <!-- INTERACTIVE CONVERSATIONAL ALERTS & CALENDAR ALARMS -->
-    <div class="alert-card">
-      <div class="section-head" style="margin-bottom:6px">
-        <div>
-          <div class="eyebrow">CONVERSATIONAL NUDGES · PHONE ALARM &amp; CALENDAR</div>
-          <h2>Interactive Alerts &amp; Calendar Alarms</h2>
-        </div>
-        <button type="button" class="primary" id="enableWebNotifsBtn" style="padding:8px 12px;font-size:11px">🔔 Enable Web Alerts</button>
-      </div>
-      <p class="muted">Playful, friend-style nudges with one-tap actions plus recurring <b>.ics Phone Calendar Alarms</b>.</p>
 
-      <div class="alert-grid">
-        <div class="alert-item">
-          <div class="alert-item-head">
-            <b>💧 Hydration Banter &amp; Nudges</b>
-            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="waterAlertToggle"> Active</label>
-          </div>
-          <div class="muted" style="margin-top:4px">Nudge every <select id="waterIntervalSelect" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff"><option value="60">60 min</option><option value="90" selected>90 min</option><option value="120">2 hrs</option></select></div>
-          <div class="alert-controls">
-            <button type="button" class="secondary" id="testAlertBtn" style="padding:6px 10px;font-size:11px">💬 Preview Interactive Nudge</button>
-            <button type="button" class="secondary" data-ics-type="water" style="padding:6px 10px;font-size:11px">📅 Add Phone Alarm (.ics)</button>
-          </div>
-        </div>
-
-        <div class="alert-item">
-          <div class="alert-item-head">
-            <b>🚶 Walk &amp; Meal Check-in Alerts</b>
-            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="walkAlertToggle"> Active</label>
-          </div>
-          <div class="muted" style="margin-top:4px">Daily walk nudge at: <input type="time" id="walkAlertTime" value="17:30"></div>
-          <div class="alert-controls">
-            <button type="button" class="secondary" data-ics-type="walk" style="padding:6px 10px;font-size:11px">📅 Walk Alarm (.ics)</button>
-            <button type="button" class="secondary" data-ics-type="meals" style="padding:6px 10px;font-size:11px">🍽 5-Meal Schedule (.ics)</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- FOOD VIEW -->
@@ -786,6 +750,45 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
     </div>
 
     <div class="notice" style="margin-bottom:14px">Change your DailyFuel universe anytime from the theme selector at the top of the app.</div>
+
+    <!-- ALERTS LIVE IN SETTINGS, NOT HOME -->
+    <!-- INTERACTIVE CONVERSATIONAL ALERTS & CALENDAR ALARMS -->
+    <div class="alert-card">
+      <div class="section-head" style="margin-bottom:6px">
+        <div>
+          <div class="eyebrow">CONVERSATIONAL NUDGES · PHONE ALARM &amp; CALENDAR</div>
+          <h2>Interactive Alerts &amp; Calendar Alarms</h2>
+        </div>
+        <button type="button" class="primary" id="enableWebNotifsBtn" style="padding:8px 12px;font-size:11px">🔔 Enable Web Alerts</button>
+      </div>
+      <p class="muted">Playful, friend-style nudges with one-tap actions plus recurring <b>.ics Phone Calendar Alarms</b>.</p>
+
+      <div class="alert-grid">
+        <div class="alert-item">
+          <div class="alert-item-head">
+            <b>💧 Hydration Banter &amp; Nudges</b>
+            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="waterAlertToggle"> Active</label>
+          </div>
+          <div class="muted" style="margin-top:4px">Nudge every <select id="waterIntervalSelect" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff"><option value="60">60 min</option><option value="90" selected>90 min</option><option value="120">2 hrs</option></select></div>
+          <div class="alert-controls">
+            <button type="button" class="secondary" id="testAlertBtn" style="padding:6px 10px;font-size:11px">💬 Preview Interactive Nudge</button>
+            <button type="button" class="secondary" data-ics-type="water" style="padding:6px 10px;font-size:11px">📅 Add Phone Alarm (.ics)</button>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-item-head">
+            <b>🚶 Walk &amp; Meal Check-in Alerts</b>
+            <label style="font-size:11px;font-weight:700;color:var(--accent)"><input type="checkbox" id="walkAlertToggle"> Active</label>
+          </div>
+          <div class="muted" style="margin-top:4px">Daily walk nudge at: <input type="time" id="walkAlertTime" value="17:30"></div>
+          <div class="alert-controls">
+            <button type="button" class="secondary" data-ics-type="walk" style="padding:6px 10px;font-size:11px">📅 Walk Alarm (.ics)</button>
+            <button type="button" class="secondary" data-ics-type="meals" style="padding:6px 10px;font-size:11px">🍽 5-Meal Schedule (.ics)</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <!-- USER PROFILE SETTINGS CARD -->
     <div class="card" style="margin-bottom:14px">
       <div class="eyebrow">LOCAL USER PROFILE (NO PASSWORD REQUIRED)</div>
@@ -832,7 +835,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
     <div class="card" style="margin-top:14px" id="updateSectionCard">
       <div class="eyebrow">WEB APP · CHROME HOME SCREEN · ANDROID APK</div>
       <h2 style="font-size:18px;margin:4px 0">Install Web App, Download Bundle &amp; Android APK</h2>
-      <p class="muted">Current local version: <strong id="appVersionBadge">DailyFuel v3.1.6</strong> · Status: <strong id="hostModeBadge">Checking...</strong></p>
+      <p class="muted">Current local version: <strong id="appVersionBadge">DailyFuel v3.7.5</strong> · Status: <strong id="hostModeBadge">Checking...</strong></p>
 
       <div class="app-card-grid">
         <div class="app-box">
@@ -847,7 +850,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 
         <div class="app-box" id="updateBox">
           <h3>🔄 Update DailyFuel</h3>
-          <p id="updateStatus">Installed: <b>v3.1.6</b>. Checks for a new DailyFuel release and refreshes the app here without erasing your saved data.</p>
+          <p id="updateStatus">Installed: <b>v3.7.5</b>. Check for updates without losing your saved data.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="primary" id="checkUpdateBtn">Check &amp; Update Now</button>
           </div>
@@ -896,7 +899,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.7.4';
+const APP_VERSION='3.7.5';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -1465,8 +1468,12 @@ async function checkForGitHubUpdates(silent=true){
     $('#updateBox').classList.add('highlight');
     $('#updateStatus').textContent='New DailyFuel release '+remoteLabel+' is ready. Update here without visiting GitHub.';
     $('#checkUpdateBtn').textContent='⬆ Install '+remoteLabel;
-  }else if(!silent){
-    toast('DailyFuel v'+APP_VERSION+' is up to date.');
+  }else{
+    state.latestRemoteVersion=null;save();
+    $('#updateBanner').classList.remove('show');$('#updateBox').classList.remove('highlight');
+    $('#updateStatus').textContent='✓ DailyFuel v'+APP_VERSION+' is up to date. No update is needed. Your saved data is unchanged.';
+    $('#checkUpdateBtn').textContent='Check again';
+    if(!silent)toast('DailyFuel v'+APP_VERSION+' is up to date.');
   }
   return foundUpdate;
 }
@@ -2033,45 +2040,21 @@ $('#ghRepoInput').value=state.ghRepo||'';
 $('#ghRepoInput').onchange=e=>{state.ghRepo=e.target.value.trim();save();checkForGitHubUpdates(false);};
 
 $('#checkUpdateBtn').onclick=async()=>{
-  const btn=$('#checkUpdateBtn');
-  btn.disabled=true;
-  btn.textContent='Preparing update...';
-  $('#updateStatus').textContent='Checking the latest DailyFuel release...';
-  const hasNew=await checkForGitHubUpdates(true);
-  try{
-    if('serviceWorker' in navigator){
-      const regs=await navigator.serviceWorker.getRegistrations();
-      const reg=regs.find(r=>new URL(r.scope).origin===location.origin);
-      if(reg){
-        let reloaded=false;
-        const reloadOnce=()=>{if(!reloaded){reloaded=true;location.reload()}};
-        navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
-        await reg.update();
-        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
-        const worker=reg.installing;
-        if(worker){
-          await new Promise(resolve=>{
-            if(worker.state==='activated'||worker.state==='redundant')return resolve();
-            const onState=()=>{if(worker.state==='activated'||worker.state==='redundant'){worker.removeEventListener('statechange',onState);resolve()}};
-            worker.addEventListener('statechange',onState);
-            setTimeout(resolve,10000);
-          });
-        }
-        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
-        setTimeout(reloadOnce,hasNew?1200:500);
-        return;
-      }
-    }
-  }catch(e){console.warn('DailyFuel update failed:',e)}
-  btn.disabled=false;
-  btn.textContent='Check & Update Now';
-  if(hasNew){
-    $('#updateStatus').textContent='A new release was found, but the browser could not activate it. Close and reopen DailyFuel while online.';
-    toast('Please reopen DailyFuel to finish updating.');
-  }else{
-    $('#updateStatus').textContent='DailyFuel v'+APP_VERSION+' is up to date. Your saved data is unchanged.';
-    toast('DailyFuel is up to date.');
+ const btn=$('#checkUpdateBtn');btn.disabled=true;btn.textContent='Checking...';
+ $('#updateStatus').textContent='Checking the published DailyFuel version...';
+ const hasNew=await checkForGitHubUpdates(true);
+ if(!hasNew){$('#updateStatus').textContent='✓ DailyFuel v'+APP_VERSION+' is up to date. No update is needed. Your saved data is unchanged.';btn.textContent='Check again';btn.disabled=false;return;}
+ btn.textContent='Installing update...';$('#updateStatus').textContent='A newer release is available. Activating the new app files...';
+ try{
+  if('serviceWorker' in navigator){
+   const regs=await navigator.serviceWorker.getRegistrations();const reg=regs.find(r=>new URL(r.scope).origin===location.origin);
+   if(reg){const currentView=document.querySelector('.view.active')?.id||'homeView';sessionStorage.setItem('dailyfuel-return-view',currentView);await reg.update();if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+    const worker=reg.installing;if(worker)await new Promise(resolve=>{if(worker.state==='activated'||worker.state==='redundant')return resolve();const done=()=>{if(worker.state==='activated'||worker.state==='redundant'){worker.removeEventListener('statechange',done);resolve();}};worker.addEventListener('statechange',done);setTimeout(resolve,12000);});
+    if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});location.reload();return;
+   }
   }
+  location.reload();return;
+ }catch(e){console.warn('DailyFuel update activation failed:',e);$('#updateStatus').textContent='Update could not be activated. Close other DailyFuel tabs and try again.';btn.textContent='Try update again';btn.disabled=false;}
 };
 
 function fillSettings(){
@@ -2089,6 +2072,7 @@ $('#clearBtn').onclick=()=>{
   if(confirm('Delete all DailyFuel data and local profiles saved in this browser?')){localStorage.removeItem('dailyfuel-v16');localStorage.removeItem('dailyfuel-v3-profiles');localStorage.removeItem('dailyfuel-v3-profiles-current');location.reload();}
 };
 
+const dfReturnView=sessionStorage.getItem('dailyfuel-return-view');if(dfReturnView){sessionStorage.removeItem('dailyfuel-return-view');const dfTab=document.querySelector('[data-tab="'+dfReturnView+'"]');if(dfTab)dfTab.click();}
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
