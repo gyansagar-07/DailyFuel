@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dailyfuel-v3-7-7';
+const CACHE_NAME = 'dailyfuel-v3-7-8';
 const APP_SHELL = [
   './',
   './index.html',
