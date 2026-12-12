@@ -71,3 +71,16 @@ body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 .df-change-meal-search{margin:18px 0 8px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:center;color:var(--ink)}
 .df-change-meal-search p{margin:0 0 10px;color:var(--muted);font-size:13px}
 .df-change-meal-search button{max-width:100%;white-space:normal}
+
+.df-home-walking{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.df-home-walk-main{flex:1;min-width:220px;color:var(--ink)}
+.df-home-walking h2{color:var(--ink);margin:4px 0 8px}
+.df-home-walking p{color:var(--muted)}
+.df-burn-progress{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.df-burn-progress>div{padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.df-burn-progress small{color:var(--muted);font-size:11px}
+.df-burn-progress b{color:var(--ink);font-size:17px}
+.df-burn-track{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:10px}
+.df-burn-track i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s}
+.df-burn-note{font-size:10px;margin:7px 0 0}
+@media(max-width:520px){.df-burn-progress{grid-template-columns:1fr 1fr}.df-home-walking{align-items:stretch}}
