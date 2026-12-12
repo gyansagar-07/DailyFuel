@@ -2115,6 +2115,10 @@ if(state.profile.onboarded){
 </script>
 <script src="./dailyfuel-v3.js"></script>
 <script src="./dailyfuel-universe.js"></script>
+<script>
+// Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
+(()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
+</script>
 
 
 </body>
