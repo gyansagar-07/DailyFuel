@@ -275,6 +275,21 @@ button{cursor:pointer}
   .card{padding:16px;border-radius:18px}
   .slot-card{padding:16px}
 }
+
+:root{color-scheme:light}
+body.df-universe-minecraft{color-scheme:light}
+body.df-universe-avengers,body.df-universe-tfi,body.df-universe-hollywood{color-scheme:dark}
+input,select,textarea,.field,.df-field{color:#18231e!important;background:#fff!important;border:1px solid #8b9b91!important;caret-color:#18231e!important;opacity:1!important;-webkit-text-fill-color:#18231e!important}
+input::placeholder,textarea::placeholder,.field::placeholder,.df-field::placeholder{color:#65736c!important;opacity:1!important;-webkit-text-fill-color:#65736c!important}
+input:focus,select:focus,textarea:focus,.field:focus,.df-field:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent)!important;border-color:var(--accent)!important}
+label,.df-label{color:var(--ink)!important}
+.tabs{background:var(--surface)!important;border-top:1px solid var(--line)!important;box-shadow:0 -8px 28px rgba(0,0,0,.10)!important}
+.tabs .tab{color:var(--muted)!important;opacity:1!important}.tabs .tab.active{color:var(--accent)!important;background:var(--surface2)!important}.tabs .tab span{opacity:1!important}
+body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--muted:#d0d5dc}
+#dfAccountMenu{position:absolute;right:12px;top:68px;z-index:1200;width:min(270px,calc(100vw - 24px));padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.24)}
+#dfAccountMenu[hidden]{display:none!important}#dfAccountMenu button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 13px inherit}
+#dfAccountMenu button:active,#dfAccountMenu button:focus{background:var(--surface2)}#dfAccountMenu .df-account-note{padding:8px 10px 10px;color:var(--muted);font-size:11px;line-height:1.45}.top{position:relative;z-index:20}
+@media(max-width:600px){.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs .tab{min-width:0;font-size:11px}.tabs .tab .ico{font-size:20px}}
 </style>
 <link rel="stylesheet" href="./dailyfuel-v3.css">
 <link rel="stylesheet" href="./dailyfuel-universe.css">
@@ -329,7 +344,7 @@ button{cursor:pointer}
     <div class="brand"><span class="mark">✳</span>dailyfuel</div>
     <div style="display:flex;align-items:center;gap:8px">
       <div class="date" id="todayDate"></div>
-      <button type="button" class="profile-pill" id="headerProfileBtn" data-go="moreView" title="Edit profile, photo & settings">
+      <button type="button" class="profile-pill" id="headerProfileBtn" aria-haspopup="true" aria-expanded="false" title="Edit profile, photo & settings">
         <span class="avatar" id="headerAvatar">✳</span>
         <span class="profile-pill-text">
           <b id="headerNickname">Set Profile</b>
@@ -860,7 +875,7 @@ button{cursor:pointer}
   <button type="button" class="tab" data-tab="foodView"><span class="ico">＋</span><span data-i18n="food">Food</span></button>
   <button type="button" class="tab" data-tab="activityView"><span class="ico">◒</span><span data-i18n="activity">Activity</span></button>
   <button type="button" class="tab" data-tab="kitchenView"><span class="ico">🎙</span><span data-i18n="kitchen">Kitchen</span></button>
-  <button type="button" class="tab" data-tab="moreView"><span class="ico">☰</span><span data-i18n="more">More</span></button>
+  <button type="button" class="tab" data-tab="settingsView"><span class="ico">⚙</span><span>Settings</span></button>
 </nav>
 <div class="df-meal-plate-modal" id="dfMealPlateModal" aria-hidden="true">
   <div class="df-meal-plate-backdrop" data-plate-close></div>
@@ -881,7 +896,7 @@ button{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.4.1';
+const APP_VERSION='3.5.0';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
