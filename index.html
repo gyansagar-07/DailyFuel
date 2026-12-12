@@ -291,8 +291,8 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 #dfAccountMenu button:active,#dfAccountMenu button:focus{background:var(--surface2)}#dfAccountMenu .df-account-note{padding:8px 10px 10px;color:var(--muted);font-size:11px;line-height:1.45}.top{position:relative;z-index:20}
 @media(max-width:600px){.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs .tab{min-width:0;font-size:11px}.tabs .tab .ico{font-size:20px}}
 </style>
-<link rel="stylesheet" href="./dailyfuel-v3.css">
-<link rel="stylesheet" href="./dailyfuel-universe.css">
+<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.7.8">
+<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.7.8">
 </head>
 <body>
 
@@ -899,7 +899,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.7.7';
+const APP_VERSION='3.7.8';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -2097,8 +2097,8 @@ if(state.profile.onboarded){
   setTimeout(()=>showInteractivePing(),1400);
 }
 </script>
-<script src="./dailyfuel-v3.js"></script>
-<script src="./dailyfuel-universe.js"></script>
+<script src="./dailyfuel-v3.js?v=3.7.8"></script>
+<script src="./dailyfuel-universe.js?v=3.7.8"></script>
 <script>
 // Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
 (()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
