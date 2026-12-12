@@ -52,12 +52,30 @@ function configureSections(){
  foodWelcome.insertAdjacentElement('afterend',foodWorkspace);
  const suggested=food.querySelector('#dfFoodSuggestedPane'),manual=food.querySelector('#dfFoodLogPane'),scan=food.querySelector('#dfFoodScanPane');
  const challenge=home.querySelector('.challenge-bar')?.closest('.section'),timeline=home.querySelector('#mealTimeline')?.closest('.section');
+ const dashboard=home.querySelector('.dashboard');if(dashboard&&!$('dfHomeMealSummary')){const summary=document.createElement('section');summary.className='df-home-meal-summary';summary.id='dfHomeMealSummary';dashboard.insertAdjacentElement('afterend',summary);}
  if(challenge)suggested.appendChild(challenge);if(timeline)suggested.appendChild(timeline);
  const manualLayout=food.querySelector('.two');if(manualLayout)manual.appendChild(manualLayout);
  const scanner=$('scannerView');if(scanner){[...scanner.querySelectorAll('.df-panel')].forEach(p=>scan.appendChild(p));scanner.remove();}
  const setFoodPane=name=>{foodWorkspace.querySelectorAll('[data-food-pane]').forEach(b=>b.classList.toggle('active',b.dataset.foodPane===name));foodWorkspace.querySelectorAll('.df-food-pane').forEach(p=>p.hidden=p.id!=='dfFood'+name.charAt(0).toUpperCase()+name.slice(1)+'Pane');};
  foodWorkspace.querySelectorAll('[data-food-pane]').forEach(b=>b.addEventListener('click',()=>setFoodPane(b.dataset.foodPane)));setFoodPane('suggested');
- const alertCard=home.querySelector('.alert-card');if(alertCard){alertCard.classList.add('df-settings-alerts');settings.appendChild(alertCard);}
+ const alertCard=home.querySelector('.alert-card');
+ if(alertCard){
+  alertCard.classList.add('df-settings-alerts');settings.appendChild(alertCard);
+  const items=[...alertCard.querySelectorAll('.alert-item')];
+  const waterItem=items.find(x=>x.textContent.includes('Hydration Banter'));
+  const walkItem=items.find(x=>x.textContent.includes('Walk & Meal Check-in'));
+  if(waterItem)alertCard.querySelector('.alert-grid')?.appendChild(waterItem);
+  if(walkItem){
+   const mealAlarm=walkItem.querySelector('[data-ics-type="meals"]');
+   if(mealAlarm){mealAlarm.remove();const mealBox=document.createElement('div');mealBox.className='df-feature-reminder';mealBox.innerHTML='<div><b>🍽 Meal reminders</b><small>Set your own times for breakfast, snacks, lunch and dinner.</small></div><div class="df-meal-times">'+[['Breakfast','08:00'],['Mid-morning','10:30'],['Lunch','13:00'],['Evening snack','17:00'],['Dinner','20:00']].map((x,i)=>'<label>'+x[0]+'<input type="time" data-meal-alarm="'+i+'" value="'+x[1]+'"></label>').join('')+'</div><button type="button" class="df-btn secondary" id="dfSaveMealAlarms">Save meal times</button><button type="button" class="df-btn" id="dfDownloadMealAlarms">Add meal alarms to phone calendar</button><small class="df-reminder-note">Saved on this device. Calendar alarms can ring even when DailyFuel is closed.</small>';suggested.appendChild(mealBox);
+    const saved=JSON.parse(localStorage.getItem('dailyfuel-meal-alarm-times')||'[]');mealBox.querySelectorAll('[data-meal-alarm]').forEach((el,i)=>{if(saved[i])el.value=saved[i]});
+    mealBox.querySelector('#dfSaveMealAlarms').onclick=()=>{const times=[...mealBox.querySelectorAll('[data-meal-alarm]')].map(x=>x.value);if(times.some(x=>!x))return toast('Choose a time for every meal');localStorage.setItem('dailyfuel-meal-alarm-times',JSON.stringify(times));toast('Meal reminder times saved')};
+    mealBox.querySelector('#dfDownloadMealAlarms').onclick=()=>{const times=[...mealBox.querySelectorAll('[data-meal-alarm]')].map(x=>x.value);if(times.some(x=>!x))return toast('Choose a time for every meal');localStorage.setItem('dailyfuel-meal-alarm-times',JSON.stringify(times));if(window.downloadCalendarAlarm)window.downloadCalendarAlarm('meals');else document.querySelector('[data-ics-type="meals"]')?.click()};
+   }
+   const movement=activity.querySelector('.df-activity-movement')||activity.querySelector('.sensor-box')||activity.querySelector('.planner-card');
+   if(movement)movement.insertAdjacentElement('afterend',walkItem);else activity.appendChild(walkItem);
+  }
+ }
  const homeTwo=home.querySelector('.section.two');
  if(homeTwo){const movementCard=homeTwo.querySelectorAll('.card')[1];if(movementCard){const welcome=activity.querySelector('.welcome');welcome?welcome.insertAdjacentElement('afterend',movementCard):activity.prepend(movementCard);movementCard.classList.add('df-activity-movement');}homeTwo.classList.remove('two');homeTwo.classList.add('df-hydration-section');}
  const progress=$('progressView'),sleep=$('sleepView');
@@ -117,6 +135,11 @@ function renderHome(){
  const routineItems=state.routineByDate?.[day()]||[],routinePct=routineItems.length?Math.round(routineItems.filter(x=>x.done).length/routineItems.length*100):0;
  const score=Math.round(Math.min(1,water/waterGoal)*35+Math.min(1,protein/proteinGoal)*35+Math.min(1,steps/8000)*30);
  if($('dfHomeSteps'))$('dfHomeSteps').textContent=steps.toLocaleString()+' steps';if($('dfHomeWater'))$('dfHomeWater').textContent=(water/1000).toFixed(1)+' L water';if($('dfHomeRoutine'))$('dfHomeRoutine').textContent='Routine '+(routineItems.length?routinePct+'%':'—');
+ const mealSummary=$('dfHomeMealSummary');
+ if(mealSummary){
+  const plan=state.mealPlan?.[day()]||[],shares=[.25,.12,.30,.10,.23],names=['Breakfast','Mid-Morning Snack','Lunch','Evening Snack','Dinner'];
+  mealSummary.innerHTML=names.map((name,i)=>{const kcal=Math.round((Number(state.goal)||1500)*shares[i]),proteinMeal=Math.round((Number(state.proteinGoal)||120)*shares[i]),saved=plan.find(x=>x.slot===name);return '<div class="df-home-meal"><span class="df-home-meal-icon">'+['🌅','🥜','🍛','☕','🌙'][i]+'</span><div><b>'+name+'</b><small>'+(saved?esc(saved.name):'Plan not set')+'</small></div><strong>'+kcal+' <small>kcal</small><em> · '+proteinMeal+'g P</em></strong></div>'}).join('');
+ }
  if($('dfMotivationScore'))$('dfMotivationScore').textContent=score;if($('dfMotivationBar'))$('dfMotivationBar').style.width=score+'%';
  if($('dfMotivationNote'))$('dfMotivationNote').textContent=score>=80?'Strong momentum today. Keep the pace comfortable.':score>=50?'You are building momentum. One more small habit helps.':'Start with one glass of water, a protein-rich meal or a short walk.';
 }
