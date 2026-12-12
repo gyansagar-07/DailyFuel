@@ -129,7 +129,7 @@ function setupCoachChat(){
 }
 
 function mountScrollBuddy(){
- if($('#dfScrollBuddy'))return;
+ const existing=$('#dfScrollBuddy');if(existing){existing.remove();return;}
  const buddy=document.createElement('aside');buddy.id='dfScrollBuddy';buddy.className='df-scroll-buddy';buddy.setAttribute('aria-label','DailyFuel theme companion');
  buddy.innerHTML='<span class="df-buddy-theme">✦</span><span class="df-buddy-name">DailyFuel</span><span class="df-stickman"><i class="df-stick-head"></i><i class="df-stick-body"></i><i class="df-stick-arm df-stick-arm-left"></i><i class="df-stick-arm df-stick-arm-right"></i><i class="df-stick-leg df-stick-leg-left"></i><i class="df-stick-leg df-stick-leg-right"></i></span>';
  document.body.appendChild(buddy);
