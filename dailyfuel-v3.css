@@ -67,3 +67,7 @@ body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 @media print{.tabs,.top,.df-actions,.df-btn,.df-splash{display:none!important}.df-panel{break-inside:avoid;box-shadow:none}}
 
 .slot-suggestion{background:#edf2f5!important;border:1px solid #c6d1d9!important;color:#1d2c38!important}.slot-suggestion .slot-sug-info small{color:#805b19!important}.slot-suggestion .slot-sug-info b{color:#1d2c38!important}.slot-suggestion .slot-sug-info span{color:#475a68!important}.slot-suggestion .slot-sug-btns button.primary{background:#b58b3c!important;color:#17232c!important;border-color:#b58b3c!important}.slot-suggestion .slot-sug-btns button.secondary{background:#dce5eb!important;color:#1d2c38!important;border-color:#c1cdd5!important}
+
+.df-change-meal-search{margin:18px 0 8px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:center;color:var(--ink)}
+.df-change-meal-search p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.df-change-meal-search button{max-width:100%;white-space:normal}
