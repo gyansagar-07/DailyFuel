@@ -85,8 +85,7 @@ function configureSections(){
   suggested.appendChild(change);
   change.querySelector('#dfChangeMealSearch').onclick=()=>{setFoodPane('log');foodWorkspace.querySelector('[data-food-pane="log"]')?.click();setTimeout(()=>{const input=$('#foodSearch');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});},120);};
  }
- const calorieSummary=home.querySelector('.dashboard');
- if(calorieSummary&&!$('#dfHomeMealTeaser')){const teaser=document.createElement('button');teaser.type='button';teaser.id='dfHomeMealTeaser';teaser.className='df-home-meal-teaser';teaser.innerHTML='<span><b>Your suggested meal plans</b><small>See today’s suggested breakfast, snacks, lunch and dinner in Food.</small></span><strong>View meal plans →</strong>';teaser.onclick=()=>{showView('foodView');setTimeout(()=>document.querySelector('[data-food-pane="suggested"]')?.click(),80)};calorieSummary.insertAdjacentElement('afterend',teaser);}
+ // Meal plans belong exclusively in Food; keep Home focused on nutrition and activity summaries.
  const waterCard=home.querySelector('.df-hydration-section .card:first-child');
  if(waterCard)waterCard.querySelector('.df-feature-reminder')?.remove();
  const manualLayout=food.querySelector('.two');if(manualLayout)manual.appendChild(manualLayout);
@@ -118,7 +117,7 @@ function configureSections(){
  }
  const homeTwo=home.querySelector('.section.two');
  if(homeTwo){const movementCard=homeTwo.querySelectorAll('.card')[1];if(movementCard){const welcome=activity.querySelector('.welcome');welcome?welcome.insertAdjacentElement('afterend',movementCard):activity.prepend(movementCard);movementCard.classList.add('df-activity-movement');}homeTwo.classList.remove('two');homeTwo.classList.add('df-hydration-section');}
- const walkSummary=document.createElement('div');walkSummary.id='dfHomeWalkingSummary';walkSummary.className='df-home-walking';walkSummary.innerHTML='<div><span class="df-kicker">MOVEMENT AT A GLANCE</span><h2>Walking progress</h2><p><strong data-walk-count>0</strong> steps today <span data-walk-pct>0%</span> of 8,000-step guide</p><div class="df-walk-track"><i data-walk-bar></i></div></div><button type="button" data-go="activityView" class="df-btn secondary">View Activity →</button>';
+ const walkSummary=document.createElement('div');walkSummary.id='dfHomeWalkingSummary';walkSummary.className='df-home-walking';walkSummary.innerHTML='<div class="df-home-walk-main"><span class="df-kicker">ACTIVITY PROGRESS</span><h2>Today’s movement</h2><p><strong data-walk-count>0</strong> steps <span data-walk-pct>0%</span> of 8,000-step guide</p><div class="df-walk-track"><i data-walk-bar></i></div><div class="df-burn-progress"><div><small>Active calories burned</small><b data-burn-done>0 kcal</b></div><div><small>Still to burn</small><b data-burn-left>Set target in Activity</b></div></div><div class="df-burn-track"><i data-burn-bar></i></div><p class="df-burn-note" data-burn-note>Burn figures use activities you log; phone steps alone are not treated as measured calories.</p></div><button type="button" data-go="activityView" class="df-btn secondary">View Activity →</button>';
  const quickLinks=$('dfHomeQuickLinks');if(quickLinks){quickLinks.remove();walkSummary.insertAdjacentElement('afterend',quickLinks);}
  const progress=$('progressView'),sleep=$('sleepView');
  const tools=document.createElement('section');tools.className='df-activity-sections';tools.innerHTML='<div class="df-activity-jumps"><a href="#dfActivityProgress">Progress</a><a href="#dfActivitySleep">Sleep</a><a href="#dfActivityBody">Body metrics</a></div><div id="dfActivityProgress"><div class="df-kicker">PROGRESS</div><h2>Weight progress</h2></div><div id="dfActivitySleep"><div class="df-kicker">RECOVERY</div><h2>Sleep tracking</h2></div>';
@@ -192,7 +191,21 @@ function renderHome(){
  const score=Math.round(Math.min(1,water/waterGoal)*35+Math.min(1,protein/proteinGoal)*35+Math.min(1,steps/8000)*30);
  if($('dfHomeSteps'))$('dfHomeSteps').textContent=steps.toLocaleString()+' steps';if($('dfHomeWater'))$('dfHomeWater').textContent=(water/1000).toFixed(1)+' L water';if($('dfHomeRoutine'))$('dfHomeRoutine').textContent='Routine '+(routineItems.length?routinePct+'%':'—');
  const walkingCard=$('dfHomeWalkingSummary');
- if(walkingCard){const pct=Math.min(100,Math.round(steps/8000*100));walkingCard.querySelector('[data-walk-count]').textContent=steps.toLocaleString();walkingCard.querySelector('[data-walk-pct]').textContent=pct+'%';walkingCard.querySelector('[data-walk-bar]').style.width=pct+'%';}
+ if(walkingCard){
+  const pct=Math.min(100,Math.round(steps/8000*100));
+  walkingCard.querySelector('[data-walk-count]').textContent=steps.toLocaleString();
+  walkingCard.querySelector('[data-walk-pct]').textContent=pct+'%';
+  walkingCard.querySelector('[data-walk-bar]').style.width=pct+'%';
+  const todayActivities=(state.activities||[]).filter(x=>(x.date||'')===todayKey());
+  const burned=todayActivities.reduce((n,x)=>n+Math.max(0,Number(x.calories)||0),0);
+  const targetText=$('planBurnKcal')?.textContent||'';
+  const target=Number(targetText.replace(/[^0-9.]/g,''))||0;
+  const remaining=target?Math.max(0,target-burned):null;
+  walkingCard.querySelector('[data-burn-done]').textContent=burned.toLocaleString()+' kcal';
+  walkingCard.querySelector('[data-burn-left]').textContent=remaining===null?'Set target in Activity':remaining.toLocaleString()+' kcal';
+  walkingCard.querySelector('[data-burn-bar]').style.width=(target?Math.min(100,burned/target*100):0)+'%';
+  walkingCard.querySelector('[data-burn-note]').textContent=target?'Daily active-burn target: '+target.toLocaleString()+' kcal. Based on activities logged today.':'Set your active-burn target in Activity to see how many calories remain.';
+ }
 
  if($('dfMotivationScore'))$('dfMotivationScore').textContent=score;if($('dfMotivationBar'))$('dfMotivationBar').style.width=score+'%';
  if($('dfMotivationNote'))$('dfMotivationNote').textContent=score>=80?'Strong momentum today. Keep the pace comfortable.':score>=50?'You are building momentum. One more small habit helps.':'Start with one glass of water, a protein-rich meal or a short walk.';
