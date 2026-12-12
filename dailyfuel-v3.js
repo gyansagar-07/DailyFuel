@@ -71,7 +71,7 @@ function configureSections(){
    ['📋','Daily routine','Meals, hydration, movement and rest checklist','routine'],
    ['🗓️','Food history','Review previous meals and hydration logs','history'],
    ['⚙️','Settings & privacy','Profile, themes, reminders and preferences','settings']
-  ].map((x,i)=>'<button type="button" class="df-home-feature" data-home-feature="'+x[3]+'"><span class="df-home-feature-icon">'+['🍽️','🚶','🎙️','✨','📈','⚙️'][i]+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="df-home-feature-arrow">›</span></button>').join('')+'</div>';
+  ].map((x,i)=>'<button type="button" class="df-home-feature" data-home-feature="'+x[3]+'"><span class="df-home-feature-icon">'+x[0]+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="df-home-feature-arrow">›</span></button>').join('')+'</div>';
   dashboard.insertAdjacentElement('afterend',quick);
   quick.querySelectorAll('[data-home-feature]').forEach(b=>b.addEventListener('click',()=>{const dest=b.dataset.homeFeature;const route={
  'food-suggested':['foodView','suggested'],'food-log':['foodView','log'],'food-search':['foodView','search'],'food-scan':['foodView','scan'],
@@ -80,15 +80,10 @@ function configureSections(){
  }[dest];if(!route)return;showView(route[0]);if(['suggested','log','scan','search'].includes(route[1]))setTimeout(()=>{document.querySelector('[data-food-pane="'+(route[1]==='search'?'log':route[1])+'"]')?.click();if(route[1]==='search')document.querySelector('#dfFindFood')?.focus()},100);else if(route[1])setTimeout(()=>{const target=document.querySelector(route[1]);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.()},120)}));
  }
  if(challenge)suggested.appendChild(challenge);if(timeline)suggested.appendChild(timeline);
+ const calorieSummary=home.querySelector('.dashboard');
+ if(calorieSummary&&!$('#dfHomeMealTeaser')){const teaser=document.createElement('button');teaser.type='button';teaser.id='dfHomeMealTeaser';teaser.className='df-home-meal-teaser';teaser.innerHTML='<span><b>Looking for meal ideas?</b><small>Your suggested meal plans are ready in Food.</small></span><strong>Explore Food →</strong>';teaser.onclick=()=>{showView('foodView');setTimeout(()=>document.querySelector('[data-food-pane="suggested"]')?.click(),80)};calorieSummary.insertAdjacentElement('afterend',teaser);}
  const waterCard=home.querySelector('.df-hydration-section .card:first-child');
- if(waterCard&&!waterCard.querySelector('.df-feature-reminder')){
-  const reminder=document.createElement('div');reminder.className='df-feature-reminder';reminder.innerHTML='<b>💧 Water reminders</b><label class="df-inline-toggle"><input type="checkbox" id="dfWaterReminderToggle"> Enable hydration nudges</label><label>Remind me every <select id="dfWaterReminderInterval"><option value="60">60 minutes</option><option value="90" selected>90 minutes</option><option value="120">2 hours</option></select></label><small class="df-reminder-note">Choose hydration reminders here. Manage global notification permissions in Settings.</small>';
-  waterCard.appendChild(reminder);
-  const toggle=reminder.querySelector('#dfWaterReminderToggle'),interval=reminder.querySelector('#dfWaterReminderInterval');
-  toggle.checked=localStorage.getItem('dailyfuel-water-reminder')==='true';interval.value=localStorage.getItem('dailyfuel-water-interval')||'90';
-  toggle.onchange=()=>{localStorage.setItem('dailyfuel-water-reminder',String(toggle.checked));toast(toggle.checked?'Water reminders enabled':'Water reminders paused')};
-  interval.onchange=()=>localStorage.setItem('dailyfuel-water-interval',interval.value);
- }
+ if(waterCard)waterCard.querySelector('.df-feature-reminder')?.remove();
  const manualLayout=food.querySelector('.two');if(manualLayout)manual.appendChild(manualLayout);
  const scanner=$('scannerView');if(scanner){[...scanner.querySelectorAll('.df-panel')].forEach(p=>scan.appendChild(p));scanner.remove();}
  const setFoodPane=name=>{foodWorkspace.querySelectorAll('[data-food-pane]').forEach(b=>b.classList.toggle('active',b.dataset.foodPane===name));foodWorkspace.querySelectorAll('.df-food-pane').forEach(p=>p.hidden=p.id!=='dfFood'+name.charAt(0).toUpperCase()+name.slice(1)+'Pane');};
@@ -119,7 +114,7 @@ function configureSections(){
  const homeTwo=home.querySelector('.section.two');
  if(homeTwo){const movementCard=homeTwo.querySelectorAll('.card')[1];if(movementCard){const welcome=activity.querySelector('.welcome');welcome?welcome.insertAdjacentElement('afterend',movementCard):activity.prepend(movementCard);movementCard.classList.add('df-activity-movement');}homeTwo.classList.remove('two');homeTwo.classList.add('df-hydration-section');}
  const walkSummary=document.createElement('div');walkSummary.id='dfHomeWalkingSummary';walkSummary.className='df-home-walking';walkSummary.innerHTML='<div><span class="df-kicker">MOVEMENT AT A GLANCE</span><h2>Walking progress</h2><p><strong data-walk-count>0</strong> steps today <span data-walk-pct>0%</span> of 8,000-step guide</p><div class="df-walk-track"><i data-walk-bar></i></div></div><button type="button" data-go="activityView" class="df-btn secondary">View Activity →</button>';
- const quickLinks=$('dfHomeQuickLinks');if(quickLinks)quickLinks.insertAdjacentElement('afterend',walkSummary);
+ const quickLinks=$('dfHomeQuickLinks');if(quickLinks){quickLinks.remove();walkSummary.insertAdjacentElement('afterend',quickLinks);}
  const progress=$('progressView'),sleep=$('sleepView');
  const tools=document.createElement('section');tools.className='df-activity-sections';tools.innerHTML='<div class="df-activity-jumps"><a href="#dfActivityProgress">Progress</a><a href="#dfActivitySleep">Sleep</a><a href="#dfActivityBody">Body metrics</a></div><div id="dfActivityProgress"><div class="df-kicker">PROGRESS</div><h2>Weight progress</h2></div><div id="dfActivitySleep"><div class="df-kicker">RECOVERY</div><h2>Sleep tracking</h2></div>';
  const progressTarget=tools.querySelector('#dfActivityProgress'),sleepTarget=tools.querySelector('#dfActivitySleep');
