@@ -46,6 +46,38 @@ const QUOTES={
   {q:'Show up. Start small. Repeat.',en:'You do not need a perfect day to make progress.',movie:'DailyFuel original',by:'DailyFuel',mood:'FOCUS'}
  ]
 };
+QUOTES.tfi.push(
+ {q:'ఒక్క అడుగు ముందుకు వేస్తే చాలు… దారి మనకోసం తెరుచుకుంటుంది.',en:'One honest step is enough to open the road ahead.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'MASS MOTIVATION'},
+ {q:'కష్టం వచ్చినప్పుడు ఆగకు… నీలో ఉన్న బలాన్ని గుర్తు చేసుకో.',en:'When it gets difficult, remember the strength you have built.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'COURAGE'},
+ {q:'ఈ రోజు నీ ప్లేట్‌లో పెట్టేది, రేపటి నీ శక్తికి పునాది.',en:'What you put on your plate today supports tomorrow’s strength.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'DISCIPLINE'},
+ {q:'గెలుపు ఒక్కరోజులో రాదు… రోజూ చేసే చిన్న పనుల్లో దాగి ఉంటుంది.',en:'Wins are hidden in the small things you repeat each day.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'CONSISTENCY'},
+ {q:'నీ వేగం నెమ్మదైనా పర్వాలేదు… ఆగిపోకపోవడమే ముఖ్యం.',en:'Your pace can be slow; what matters is continuing.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'PERSISTENCE'},
+ {q:'మాటలతో కాదు… ఈ రోజు చేసే పనితో నీకు నువ్వు సమాధానం చెప్పు.',en:'Answer yourself with what you do today, not what you promise.',movie:'DailyFuel original · TFI-inspired',by:'DailyFuel',mood:'ACTION'}
+);
+QUOTES.avengers.push(
+ {q:'A stronger team begins with one person keeping one promise.',en:'Build trust with yourself through small repeatable habits.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'TEAMWORK'},
+ {q:'You do not need a perfect plan. You need the courage to begin.',en:'Start with the next useful action, not the perfect day.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'COURAGE'},
+ {q:'Power is not the size of the leap; it is the strength to return.',en:'A missed day is a reason to restart, not to quit.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'RESILIENCE'},
+ {q:'Every ordinary choice is a chance to protect your future.',en:'Choose meals and movement that support your long-term health.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'PURPOSE'},
+ {q:'No one carries the whole mission alone. Ask for support.',en:'Use your family, friends and coach as a support system.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'SUPPORT'},
+ {q:'Make today count before you worry about the next battle.',en:'Focus on today’s food, water, sleep and movement.',movie:'DailyFuel original · Superhero-inspired',by:'DailyFuel',mood:'FOCUS'}
+);
+QUOTES.hollywood.push(
+ {q:'The comeback starts the moment you decide to try again.',en:'A setback does not get the final word.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'COMEBACK'},
+ {q:'Train your patience as carefully as you train your body.',en:'Healthy change takes repetition and time.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'PATIENCE'},
+ {q:'Let your habits do the talking when motivation gets quiet.',en:'Simple routines carry you through low-energy days.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'DISCIPLINE'},
+ {q:'One scene does not define the whole story. Keep writing.',en:'One meal or one day never defines your progress.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'PERSPECTIVE'},
+ {q:'A steady walk can be the first step in a bigger story.',en:'Start with a manageable walk and build gradually.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'MOMENTUM'},
+ {q:'The strongest ending is a healthier beginning tomorrow.',en:'Prepare one small habit that makes tomorrow easier.',movie:'DailyFuel original · Cinema-inspired',by:'DailyFuel',mood:'RENEWAL'}
+);
+QUOTES.minecraft.push(
+ {q:'Build your day one good block at a time.',en:'Small actions stack into a strong routine.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'BUILD'},
+ {q:'No rare loot appears if you never leave your base.',en:'Step outside, move a little and explore new healthy choices.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'EXPLORE'},
+ {q:'A missed jump is just another attempt waiting to happen.',en:'Restart after a slip without punishing yourself.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'RESET'},
+ {q:'Craft a routine from the resources you already have.',en:'Use the ingredients, time and equipment available today.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'RESOURCEFUL'},
+ {q:'Keep your hunger bar steady; do not wait until empty.',en:'Plan balanced meals instead of skipping and overcorrecting.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'BALANCE'},
+ {q:'Your next level is built from the habits you repeat.',en:'Consistency matters more than a single perfect session.',movie:'DailyFuel original · Sandbox-gaming inspired',by:'DailyFuel',mood:'LEVEL UP'}
+);
 const SONGS={
  tfi:[['Naatu Naatu','RRR · M. M. Keeravani'],['Daang Daang','Sarileru Neekevvaru · Devi Sri Prasad'],['Ramuloo Ramulaa','Ala Vaikunthapurramuloo · Thaman']],
  avengers:[['Portals','Avengers: Endgame · Alan Silvestri'],['The Avengers','The Avengers · Alan Silvestri']],
@@ -69,7 +101,7 @@ function paintQuote(){
  const old=$('#dailyQuoteText'),author=$('#dailyQuoteAuthor'),banner=$('.quote-banner');
  const q=quote();if(old)old.textContent=q.q;if(author)author.textContent=(q.movie||q.by)+' · '+q.mood+' · Tap ↻';
  if(banner){banner.setAttribute('aria-label','Daily '+prefs.theme+' theme quote');}
- const custom=$('#dfUniverseQuote');if(custom){custom.innerHTML='<div class="df-quote-label">'+esc(prefs.theme==='tfi'?'TFI DIALOGUE OF THE DAY':prefs.theme.toUpperCase()+' · DAILY LINE')+' · '+esc(q.mood)+'</div><blockquote>'+esc(q.q)+'</blockquote><div class="df-quote-translation">'+esc(q.en)+'</div><div class="df-quote-source">'+esc(q.movie)+' · '+esc(q.by)+'</div><div class="df-universe-quote-actions"><button type="button" id="dfNextUniverseQuote">↻ Another line</button><button type="button" id="dfSaveUniverseQuote">'+(prefs.favorites.some(x=>x.q===q.q)?'♥ Saved':'♡ Save')+'</button></div>';$('#dfNextUniverseQuote').onclick=()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()};$('#dfSaveUniverseQuote').onclick=()=>{if(!prefs.favorites.some(x=>x.q===q.q))prefs.favorites.push({...q,theme:prefs.theme});save();paintQuote()}}
+ const custom=$('#dfUniverseQuote');if(custom){custom.innerHTML='<div class="df-quote-label">'+esc(prefs.theme==='tfi'?'TFI DIALOGUE OF THE DAY':prefs.theme.toUpperCase()+' · DAILY LINE')+' · '+esc(q.mood)+'</div><blockquote>'+esc(q.q)+'</blockquote><div class="df-quote-translation">'+esc(q.en)+'</div><div class="df-quote-source">'+esc(q.movie)+' · '+esc(q.by)+'</div><div class="df-universe-quote-actions"><button type="button" id="dfNextUniverseQuote">↻ Another line</button><button type="button" id="dfSpeakUniverseQuote">🔊 Speak</button><button type="button" id="dfSaveUniverseQuote">'+(prefs.favorites.some(x=>x.q===q.q)?'♥ Saved':'♡ Save')+'</button></div>';$('#dfNextUniverseQuote').onclick=()=>{quoteIndex=(quoteIndex+1)%((QUOTES[prefs.theme]||QUOTES.forest).length);paintQuote()};$('#dfSpeakUniverseQuote').onclick=()=>{if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('Voice playback is not supported by this browser.');return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(q.q);utterance.lang=prefs.theme==='tfi'?'te-IN':'en-IN';utterance.rate=.94;window.speechSynthesis.speak(utterance)};$('#dfSaveUniverseQuote').onclick=()=>{if(!prefs.favorites.some(x=>x.q===q.q))prefs.favorites.push({...q,theme:prefs.theme});save();paintQuote()}}
 }
 function paintSong(){
  const el=$('#dfSongCard');if(!el)return;const list=SONGS[prefs.theme]||SONGS.forest;const idx=(dateKey()+prefs.theme.length)%list.length;const song=list[idx];const url='https://www.youtube.com/results?search_query='+encodeURIComponent(song[0]+' '+song[1]+' official audio');
