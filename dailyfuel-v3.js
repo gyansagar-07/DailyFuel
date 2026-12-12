@@ -56,14 +56,17 @@ function configureSections(){
  if(dashboard&&!$('dfHomeQuickLinks')){
   const quick=document.createElement('section');quick.id='dfHomeQuickLinks';quick.className='df-home-quicklinks';
   quick.innerHTML='<div class="df-home-section-head"><div><span class="df-kicker">YOUR DAILYFUEL</span><h2>Everything you need, in one place</h2><p>Choose a feature to continue.</p></div></div><div class="df-home-feature-grid">'+[
-   ['🍽️','Food & meal plans','Suggested meals and five meal periods','food-suggested'],
+   ['🍽️','Suggested meal plans','Breakfast, snacks, lunch and dinner ideas','food-suggested'],
    ['✍️','What you’re eating today','Log meals, quantities and nutrition','food-log'],
+   ['🔎','Food search','Find saved foods and enter nutrition details','food-search'],
    ['📷','Food photo scanner','Capture a meal photo and confirm its estimate','food-scan'],
+   ['💧','Hydration tracker','Log water and manage water reminders','hydration'],
    ['🚶','Activity tracker','Steps, movement goals and walking reminders','activity'],
    ['😴','Sleep tracking','Record sleep and review recovery history','activity-sleep'],
    ['⚖️','Body metrics & weight','BMI, weight goals and roadmap','activity-body'],
    ['📈','Progress analytics','Review weight and fitness trends','activity-progress'],
    ['🎙️','Voice Kitchen','Speak ingredients and get recipe guidance','kitchen'],
+   ['🧺','Pantry & shopping list','Manage ingredients and shopping suggestions','pantry'],
    ['✨','AI Fitness Coach','Goals, coaching and health-first guidance','coach'],
    ['📋','Daily routine','Meals, hydration, movement and rest checklist','routine'],
    ['🗓️','Food history','Review previous meals and hydration logs','history'],
@@ -71,10 +74,10 @@ function configureSections(){
   ].map((x,i)=>'<button type="button" class="df-home-feature" data-home-feature="'+x[3]+'"><span class="df-home-feature-icon">'+['🍽️','🚶','🎙️','✨','📈','⚙️'][i]+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="df-home-feature-arrow">›</span></button>').join('')+'</div>';
   dashboard.insertAdjacentElement('afterend',quick);
   quick.querySelectorAll('[data-home-feature]').forEach(b=>b.addEventListener('click',()=>{const dest=b.dataset.homeFeature;const route={
- 'food-suggested':['foodView','suggested'],'food-log':['foodView','log'],'food-scan':['foodView','scan'],
- 'activity':['activityView'],'activity-sleep':['activityView','#dfActivitySleep'],'activity-body':['activityView','#dfActivityBody'],'activity-progress':['activityView','#dfActivityProgress'],
- 'kitchen':['kitchenView'],'coach':['coachView'],'routine':['routineView'],'history':['historyView'],'settings':['settingsView']
- }[dest];if(!route)return;showView(route[0]);if(['suggested','log','scan'].includes(route[1]))setTimeout(()=>document.querySelector('[data-food-pane="'+route[1]+'"]')?.click(),80);else if(route[1])setTimeout(()=>document.querySelector(route[1])?.scrollIntoView({behavior:'smooth',block:'start'}),120)}));
+ 'food-suggested':['foodView','suggested'],'food-log':['foodView','log'],'food-search':['foodView','search'],'food-scan':['foodView','scan'],
+ 'hydration':['homeView','#dfWaterReminderToggle'],'activity':['activityView'],'activity-sleep':['activityView','#dfActivitySleep'],'activity-body':['activityView','#dfActivityBody'],'activity-progress':['activityView','#dfActivityProgress'],
+ 'kitchen':['kitchenView'],'pantry':['kitchenView','#dfIngredientInput'],'coach':['coachView'],'routine':['routineView'],'history':['historyView'],'settings':['settingsView']
+ }[dest];if(!route)return;showView(route[0]);if(['suggested','log','scan','search'].includes(route[1]))setTimeout(()=>{document.querySelector('[data-food-pane="'+(route[1]==='search'?'log':route[1])+'"]')?.click();if(route[1]==='search')document.querySelector('#dfFindFood')?.focus()},100);else if(route[1])setTimeout(()=>{const target=document.querySelector(route[1]);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.()},120)}));
  }
  if(challenge)suggested.appendChild(challenge);if(timeline)suggested.appendChild(timeline);
  const waterCard=home.querySelector('.df-hydration-section .card:first-child');
