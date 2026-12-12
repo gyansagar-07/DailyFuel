@@ -291,8 +291,8 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 #dfAccountMenu button:active,#dfAccountMenu button:focus{background:var(--surface2)}#dfAccountMenu .df-account-note{padding:8px 10px 10px;color:var(--muted);font-size:11px;line-height:1.45}.top{position:relative;z-index:20}
 @media(max-width:600px){.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs .tab{min-width:0;font-size:11px}.tabs .tab .ico{font-size:20px}}
 </style>
-<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.7.8">
-<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.7.8">
+<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.7.9">
+<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.7.9">
 </head>
 <body>
 
@@ -463,18 +463,6 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
       </div>
     </div>
 
-    <!-- UNIFIED 5-PERIOD DAILY MEAL TIMELINE + INTEGRATED SUGGESTED MEAL PLAN -->
-    <div class="section" style="margin-top:16px">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">DAILY MEAL TIMELINE &amp; SUGGESTED PLAN</div>
-          <h2>Today's 5 meal periods</h2>
-        </div>
-        <p>Each slot includes a calorie-scaled suggestion · Tap <b>Log +</b>, <b>Customize</b>, or <b>＋ Add Meal</b></p>
-      </div>
-      <div class="timeline" id="mealTimeline"></div>
-    </div>
-
     <!-- HYDRATION & MOVEMENT -->
     <div class="section two">
       <div class="card">
@@ -530,6 +518,19 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
       <div class="eyebrow">CUSTOM MEAL BUILDER &amp; DIET FILTERS</div>
       <h1>Eat what <span>you have.</span></h1>
       <p>Filter by diet preference, pick available dishes, adjust exact quantities (0.5×, 1×, 1.5×, 2×…), or customize a suggested meal.</p>
+    </div>
+
+    <!-- SUGGESTED MEAL PLAN LIVES IN FOOD ONLY -->
+    <div class="section" style="margin-top:16px">
+      <div class="section-head">
+        <div><div class="eyebrow">YOUR DAILY PLAN</div><h2>Suggested meal plans</h2></div>
+        <p>Review today's five meal periods. Customize or log a suggestion, or choose something else below.</p>
+      </div>
+      <div class="timeline" id="mealTimeline"></div>
+      <div class="df-alternative-meals">
+        <p>Not interested in these suggestions?</p>
+        <button type="button" class="primary" id="dfChooseOtherMeals">Choose something else · Search foods</button>
+      </div>
     </div>
 
     <div class="two">
@@ -899,7 +900,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.7.8';
+const APP_VERSION='3.7.9';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -2097,8 +2098,8 @@ if(state.profile.onboarded){
   setTimeout(()=>showInteractivePing(),1400);
 }
 </script>
-<script src="./dailyfuel-v3.js?v=3.7.8"></script>
-<script src="./dailyfuel-universe.js?v=3.7.8"></script>
+<script src="./dailyfuel-v3.js?v=3.7.9"></script>
+<script src="./dailyfuel-universe.js?v=3.7.9"></script>
 <script>
 // Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
 (()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
