@@ -80,8 +80,13 @@ function configureSections(){
  }[dest];if(!route)return;showView(route[0]);if(['suggested','log','scan','search'].includes(route[1]))setTimeout(()=>{document.querySelector('[data-food-pane="'+(route[1]==='search'?'log':route[1])+'"]')?.click();if(route[1]==='search')document.querySelector('#dfFindFood')?.focus()},100);else if(route[1])setTimeout(()=>{const target=document.querySelector(route[1]);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.()},120)}));
  }
  if(challenge)suggested.appendChild(challenge);if(timeline)suggested.appendChild(timeline);
+ if(!suggested.querySelector('#dfChangeMealSearch')){
+  const change=document.createElement('div');change.className='df-change-meal-search';change.innerHTML='<p>Not interested in these suggestions?</p><button type="button" class="df-btn secondary" id="dfChangeMealSearch">Choose something else · Search foods</button>';
+  suggested.appendChild(change);
+  change.querySelector('#dfChangeMealSearch').onclick=()=>{setFoodPane('log');foodWorkspace.querySelector('[data-food-pane="log"]')?.click();setTimeout(()=>{const input=$('#foodSearch');input?.focus();input?.scrollIntoView({behavior:'smooth',block:'center'});},120);};
+ }
  const calorieSummary=home.querySelector('.dashboard');
- if(calorieSummary&&!$('#dfHomeMealTeaser')){const teaser=document.createElement('button');teaser.type='button';teaser.id='dfHomeMealTeaser';teaser.className='df-home-meal-teaser';teaser.innerHTML='<span><b>Looking for meal ideas?</b><small>Your suggested meal plans are ready in Food.</small></span><strong>Explore Food →</strong>';teaser.onclick=()=>{showView('foodView');setTimeout(()=>document.querySelector('[data-food-pane="suggested"]')?.click(),80)};calorieSummary.insertAdjacentElement('afterend',teaser);}
+ if(calorieSummary&&!$('#dfHomeMealTeaser')){const teaser=document.createElement('button');teaser.type='button';teaser.id='dfHomeMealTeaser';teaser.className='df-home-meal-teaser';teaser.innerHTML='<span><b>Your suggested meal plans</b><small>See today’s suggested breakfast, snacks, lunch and dinner in Food.</small></span><strong>View meal plans →</strong>';teaser.onclick=()=>{showView('foodView');setTimeout(()=>document.querySelector('[data-food-pane="suggested"]')?.click(),80)};calorieSummary.insertAdjacentElement('afterend',teaser);}
  const waterCard=home.querySelector('.df-hydration-section .card:first-child');
  if(waterCard)waterCard.querySelector('.df-feature-reminder')?.remove();
  const manualLayout=food.querySelector('.two');if(manualLayout)manual.appendChild(manualLayout);
