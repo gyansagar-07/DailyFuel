@@ -881,7 +881,7 @@ button{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.3.0';
+const APP_VERSION='3.4.0';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -1397,7 +1397,7 @@ function downloadCalendarAlarm(type){
     const [hh,mm]=(state.alerts.walkTime||'17:30').split(':').map(Number);
     events=[{summary:'🚶 DailyFuel Walk & Step Check-in',hour:hh,min:mm,desc:'Your shoes miss you! Open DailyFuel to track your daily steps.'}];
   }else{
-    events=SLOTS.map(s=>({summary:`🍽 DailyFuel: ${s.name}`,hour:s.startHour,min:0,desc:`Time for ${s.name} (~${Math.round(state.goal*s.share)} kcal budget). Begin with what you eat!`}));
+    const savedTimes=JSON.parse(localStorage.getItem('dailyfuel-meal-alarm-times')||'[]');events=SLOTS.map((s,i)=>{const [hour,min]=(savedTimes[i]||String(s.startHour).padStart(2,'0')+':00').split(':').map(Number);return {summary:`🍽 DailyFuel: ${s.name}`,hour,min,desc:`Time for ${s.name} (~${Math.round(state.goal*s.share)} kcal budget). Begin with what you eat!`}});
   }
   const vevents=events.map((ev,i)=>[
     'BEGIN:VEVENT',
@@ -1424,7 +1424,7 @@ function downloadCalendarAlarm(type){
   URL.revokeObjectURL(a.href);
   toast('Calendar alarm (.ics) downloaded—open it to add to your phone calendar!');
 }
-document.querySelectorAll('[data-ics-type]').forEach(b=>b.onclick=()=>downloadCalendarAlarm(b.dataset.icsType));
+window.downloadCalendarAlarm=downloadCalendarAlarm;document.querySelectorAll('[data-ics-type]').forEach(b=>b.onclick=()=>downloadCalendarAlarm(b.dataset.icsType));
 
 async function checkForGitHubUpdates(silent=true){
   let foundUpdate=false,remoteLabel='';
