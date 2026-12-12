@@ -84,3 +84,15 @@ body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 .df-burn-track i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s}
 .df-burn-note{font-size:10px;margin:7px 0 0}
 @media(max-width:520px){.df-burn-progress{grid-template-columns:1fr 1fr}.df-home-walking{align-items:stretch}}
+
+/* v3.7.9: readable meal cards across every theme */
+.slot-suggestion{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--accent2)!important;border-style:solid!important}
+.slot-suggestion .slot-sug-info small{color:var(--accent)!important}
+.slot-suggestion .slot-sug-info b{color:var(--ink)!important}
+.slot-suggestion .slot-sug-info span{color:var(--muted)!important}
+.slot-suggestion .slot-sug-btns button.primary{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.slot-suggestion .slot-sug-btns button.secondary{background:var(--surface2)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.df-alternative-meals{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.df-alternative-meals p{margin:0;color:var(--muted);font-size:13px}
+.df-alternative-meals button{color:#fff!important;background:var(--accent)!important}
+@media(max-width:520px){.df-alternative-meals{align-items:stretch}.df-alternative-meals button{width:100%}}
