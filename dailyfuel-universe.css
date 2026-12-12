@@ -174,3 +174,9 @@ body.df-universe-minecraft{--muted:#3d5038;--line:#c7d7b8;--surface:#f7fff1;--su
 
 .df-home-meal-teaser{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink)}.df-home-meal-teaser b,.df-home-meal-teaser small{display:block}.df-home-meal-teaser small{margin-top:4px;color:var(--muted);font-size:12px}.df-home-meal-teaser strong{white-space:nowrap;color:var(--accent);font-size:12px}.df-home-quicklinks{margin:16px 0 24px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}.df-home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.df-home-feature{min-height:72px}.df-home-feature-icon{width:30px;text-align:center;font-size:23px}
 @media(max-width:560px){.df-home-feature-grid{grid-template-columns:1fr}.df-home-meal-teaser{align-items:flex-start;flex-direction:column}}
+
+/* v3.7.3: keep suggested meal cards readable in every theme */
+.slot-suggestion{background:var(--surface2)!important;color:var(--ink)!important;border-color:var(--accent2)!important}
+.slot-suggestion .slot-sug-info,.slot-suggestion .slot-sug-info b,.slot-suggestion .slot-sug-info span,.slot-suggestion .slot-sug-info small{color:var(--ink)!important}
+.slot-suggestion .slot-sug-info small{color:var(--accent2)!important}
+.slot-suggestion button{color:var(--ink)}
