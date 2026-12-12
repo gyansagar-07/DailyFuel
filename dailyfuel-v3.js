@@ -89,6 +89,20 @@ function configureSections(){
  const nav=document.querySelector('.tabs');if(nav)nav.querySelectorAll('[data-tab="scannerView"]').forEach(x=>x.remove());
 }
 function inject(){
+ const profileBtn=$('headerProfileBtn');
+ if(profileBtn&&!$('dfAccountMenu')){
+  const menu=document.createElement('div');menu.id='dfAccountMenu';menu.hidden=true;
+  menu.innerHTML='<div class="df-account-note">Local DailyFuel profile · stored on this device</div><button type="button" data-account-action="create">＋ Create profile</button><button type="button" data-account-action="manage">👤 Manage profiles &amp; passcode</button><button type="button" data-account-action="settings">⚙ Settings &amp; privacy</button><button type="button" data-account-action="logout">↪ Lock / Log out</button>';
+  profileBtn.parentElement.appendChild(menu);profileBtn.removeAttribute('data-go');
+  profileBtn.addEventListener('click',e=>{e.stopPropagation();menu.hidden=!menu.hidden;profileBtn.setAttribute('aria-expanded',String(!menu.hidden))});
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-account-action]');if(!b)return;menu.hidden=true;profileBtn.setAttribute('aria-expanded','false');const action=b.dataset.accountAction;
+   if(action==='create'||action==='manage'){showView('settingsView');setTimeout(()=>{const target=action==='create'?$('dfNewProfileName'):$('dfProfiles');target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.()},80)}
+   if(action==='settings')showView('settingsView');
+   if(action==='logout'){showProfilePicker();const picker=$('dfProfilePicker');if(picker){const note=picker.querySelector('p');if(note)note.textContent='Choose a profile to continue. Protected profiles require their passcode.'}}
+  });
+  document.addEventListener('click',e=>{if(!menu.contains(e.target)&&!profileBtn.contains(e.target)){menu.hidden=true;profileBtn.setAttribute('aria-expanded','false')}});
+ }
+
  $('.dashboard').insertAdjacentHTML('afterend','<section class="df-motivation-card" aria-label="Daily motivation"><div class="df-motivation-figure" aria-hidden="true"><span class="df-motivation-head"></span><span class="df-motivation-body"></span><span class="df-motivation-arm left"></span><span class="df-motivation-arm right"></span><span class="df-motivation-leg left"></span><span class="df-motivation-leg right"></span><span class="df-motivation-spark">✦</span></div><div class="df-motivation-copy"><div class="df-kicker">YOUR DAILY MOMENTUM</div><h2>Motivation level <strong><span id="dfMotivationScore">0</span><small>/100</small></strong></h2><div class="df-motivation-track"><i id="dfMotivationBar"></i></div><p id="dfMotivationNote">A little progress in food, protein and hydration adds up.</p><div class="df-motivation-links"><span id="dfHomeSteps">0 steps</span><span id="dfHomeWater">0 L water</span><span id="dfHomeRoutine">Routine —</span><button type="button" data-v3-go="coachView">Coach ↗</button></div></div></section>');
  addView('scannerView','AI Food Scanner','Choose a meal photo, verify its details and confirm before logging.', 
  '<div class="df-panel"><div class="df-grid"><button class="df-btn" id="dfTakePhoto">📷 Take a photo</button><button class="df-btn secondary" id="dfChoosePhoto">🖼 Choose from gallery</button></div><input id="dfCamera" type="file" accept="image/*" capture="environment" hidden><input id="dfGallery" type="file" accept="image/*" hidden><img id="dfPhotoPreview" class="df-photo" alt="Meal preview"><div class="df-warning">Automatic image recognition needs a connected vision service. This release uses the photo as a reference and requires you to confirm the food and portion; it will not invent a recognition result.</div></div>'+
