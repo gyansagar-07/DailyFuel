@@ -441,7 +441,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
           <div class="macro fibre">
             <div class="macro-head"><b>Fiber</b><span><strong id="fiVal">0</strong> / <span id="fiGoal">30</span> g</span></div>
             <div class="bar"><i id="fiBar"></i></div>
-            <div class="macro-foot">20g / 1,000 kcal · Gut health</div>
+            <div class="macro-foot">14g / 1,000 kcal · Gut health</div>
           </div>
         </div>
       </div>
@@ -512,7 +512,16 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 
   </section>
 
-  <!-- FOOD VIEW -->
+      <div class="section">
+      <div class="card" style="background:linear-gradient(130deg,var(--surface),var(--surface2));border:1px solid var(--accent2)">
+        <div class="eyebrow">PERSONALISED GUIDANCE</div>
+        <h2 style="margin:4px 0 6px">AI Fitness Coach</h2>
+        <p class="muted">Choose Slim, Maintain or Bulk. Get calorie, protein, carbohydrate, fat and fibre targets based on your body profile and activity level.</p>
+        <button type="button" class="primary" data-go="coachView">Open your Fitness Coach →</button>
+      </div>
+    </div>
+
+<!-- FOOD VIEW -->
   <section id="foodView" class="view">
     <div class="welcome">
       <div class="eyebrow">CUSTOM MEAL BUILDER &amp; DIET FILTERS</div>
@@ -1487,10 +1496,15 @@ $('#updateBanner').onclick=()=>{
 
 function autoProportion(kcal){
   state.goal=Math.round(kcal);
-  state.proteinGoal=Math.round((kcal*0.32)/4);
-  state.carbsGoal=Math.round((kcal*0.44)/4);
-  state.fatGoal=Math.round((kcal*0.24)/9);
-  state.fiberGoal=Math.round((kcal/1000)*20);
+  const w=Number(state.body.weightKg)||65,h=Number(state.body.heightCm)||170;
+  const bmi=w/Math.pow(h/100,2),ideal=22.5*Math.pow(h/100,2);
+  const ref=bmi>=30?ideal+.25*(w-ideal):w;
+  const mode=state.coachGoal||'slim';
+  const factor=mode==='bulk'?1.6:mode==='maintain'?1.0:1.4;
+  state.proteinGoal=Math.round(ref*factor);
+  state.fatGoal=Math.round((kcal*.27)/9);
+  state.carbsGoal=Math.max(130,Math.round((kcal-state.proteinGoal*4-state.fatGoal*9)/4));
+  state.fiberGoal=Math.round((kcal/1000)*14);
   state.waterGoal=kcal>=2000?3000:2500;
 }
 
