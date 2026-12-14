@@ -356,13 +356,18 @@ function liveWalk(){
 }
 function bind(){
  document.addEventListener('click',e=>{
+  const goalBtn=e.target.closest('[data-coach-goal]');if(goalBtn){setCoachGoal(goalBtn.dataset.coachGoal);renderCoachActions();return}
+  const prompt=e.target.closest('[data-coach-prompt]');if(prompt){$('dfCoachChatInput').value=prompt.dataset.coachPrompt;$('dfCoachChatForm').requestSubmit();return}
   const go=e.target.closest('[data-v3-go]');if(go){showView(go.dataset.v3Go);return}
   const reminderLink=e.target.closest('[data-reminder-destination]');if(reminderLink){const dest=reminderLink.dataset.reminderDestination;if(dest==='food')showView('foodView');if(dest==='water')showView('homeView');if(dest==='activity')showView('activityView');setTimeout(()=>{if(dest==='food')document.querySelector('[data-food-pane="suggested"]')?.click();const target=dest==='water'?document.querySelector('#dfWaterReminderToggle'):dest==='activity'?document.querySelector('#dfActivityWalkReminder'):document.querySelector('#dfSaveMealAlarms');target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus?.()},120);return}
   const rm=e.target.closest('[data-remove-pantry]');if(rm){pantry().splice(+rm.dataset.removePantry,1);save();renderPantry();renderRecipes();return}
   const recipe=e.target.closest('[data-recipe]');if(recipe){openRecipe(recipe.dataset.recipe);return}
   const shop=e.target.closest('[data-shop]');if(shop){state.shoppingList.push(shop.dataset.shop);save();toast('Added to shopping list');return}
-  const sw=e.target.closest('[data-switch-profile]');if(sw)showProfilePicker(sw.dataset.switchProfile)
+  const sw=e.target.closest('[data-switch-profile]');if(sw)showProfilePicker(sw.dataset.switchProfile);
+  const task=e.target.closest('[data-coach-task]');if(task){const items=state.coachActionsByDate?.[day()]?.items||[];if(items[+task.dataset.coachTask]){items[+task.dataset.coachTask].done=task.checked;save();renderCoachActions()}}
  });
+ $('dfCoachChatForm')?.addEventListener('submit',e=>{e.preventDefault();const input=$('dfCoachChatInput'),q=input.value.trim();if(!q)return;const log=$('dfCoachChatLog');log.insertAdjacentHTML('beforeend','<div class="df-coach-message user">'+esc(q)+'</div><div class="df-coach-message coach">'+esc(coachReply(q))+'</div>');input.value='';log.scrollTop=log.scrollHeight});
+ $('dfResetCoachActions')?.addEventListener('click',()=>{if(state.coachActionsByDate?.[day()])state.coachActionsByDate[day()].items.forEach(x=>x.done=false);save();renderCoachActions();toast("Today's coach checklist reset")});
  $('dfTakePhoto').onclick=()=>$('dfCamera').click();$('dfChoosePhoto').onclick=()=>$('dfGallery').click();
  [$('dfCamera'),$('dfGallery')].forEach(x=>x.onchange=e=>{const f=e.target.files[0];if(!f)return;$('dfPhotoPreview').src=URL.createObjectURL(f);$('dfPhotoPreview').style.display='block';toast('Photo loaded. Confirm the details below.')});
  ['dfFoodName','dfFoodGrams','dfFoodKcal','dfFoodP','dfFoodC','dfFoodF','dfFoodFi','dfOil','dfCookMethod'].forEach(id=>$(id).addEventListener('input',estimateFood));
@@ -382,7 +387,7 @@ function bind(){
  $('dfCustomBg').oninput=()=>document.body.style.setProperty('--bg',$('dfCustomBg').value);$('dfCustomSurface').oninput=()=>document.body.style.setProperty('--surface',$('dfCustomSurface').value);$('dfCustomAccent').oninput=()=>document.body.style.setProperty('--accent',$('dfCustomAccent').value);$('dfSavePreferences').onclick=()=>{pref().language=$('dfLanguage').value;pref().customColors={bg:$('dfCustomBg').value,surface:$('dfCustomSurface').value,accent:$('dfCustomAccent').value};save();renderTheme();toast('Preferences saved')};
 }
 function renderAll(){
- renderTheme();renderPantry();renderRecipes();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();renderHome();
+ renderTheme();renderPantry();renderRecipes();renderWeight();renderSleep();renderRoutine();renderHistory();renderProfiles();renderCoachActions();renderHome();
  $('dfQuietStart').value=pref().quietStart||'22:00';$('dfQuietEnd').value=pref().quietEnd||'07:00';
  const c=state.coachProfile||{};[['dfAge','age'],['dfSex','sex'],['dfHeight','height'],['dfWeight','weight'],['dfTarget','targetKg'],['dfWeeks','weeks'],['dfActivity','activity']].forEach(x=>{if(c[x[1]]!==undefined)$(x[0]).value=c[x[1]]});
 }
