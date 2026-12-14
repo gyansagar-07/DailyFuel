@@ -291,8 +291,8 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 #dfAccountMenu button:active,#dfAccountMenu button:focus{background:var(--surface2)}#dfAccountMenu .df-account-note{padding:8px 10px 10px;color:var(--muted);font-size:11px;line-height:1.45}.top{position:relative;z-index:20}
 @media(max-width:600px){.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs .tab{min-width:0;font-size:11px}.tabs .tab .ico{font-size:20px}}
 </style>
-<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.7.9">
-<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.7.9">
+<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.8.0">
+<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.8.0">
 </head>
 <body>
 
@@ -851,7 +851,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 
         <div class="app-box" id="updateBox">
           <h3>🔄 Update DailyFuel</h3>
-          <p id="updateStatus">Installed: <b>v3.7.7</b>. Check for updates without losing your saved data.</p>
+          <p id="updateStatus">Installed: <b>v3.8.0</b>. Check for updates without losing your saved data.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="primary" id="checkUpdateBtn">Check &amp; Update Now</button>
           </div>
@@ -878,8 +878,9 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
   <button type="button" class="tab active" data-tab="homeView"><span class="ico">⌂</span><span data-i18n="home">Home</span></button>
   <button type="button" class="tab" data-tab="foodView"><span class="ico">＋</span><span data-i18n="food">Food</span></button>
   <button type="button" class="tab" data-tab="activityView"><span class="ico">◒</span><span data-i18n="activity">Activity</span></button>
+  <button type="button" class="tab" data-tab="coachView"><span class="ico">✦</span><span>Coach</span></button>
   <button type="button" class="tab" data-tab="kitchenView"><span class="ico">🎙</span><span data-i18n="kitchen">Kitchen</span></button>
-  <button type="button" class="tab" data-tab="settingsView"><span class="ico">⚙</span><span>Settings</span></button>
+  <button type="button" class="tab" data-tab="moreView"><span class="ico">•••</span><span>More</span></button>
 </nav>
 <div class="df-meal-plate-modal" id="dfMealPlateModal" aria-hidden="true">
   <div class="df-meal-plate-backdrop" data-plate-close></div>
@@ -900,7 +901,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.7.9';
+const APP_VERSION='3.8.0';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -2098,8 +2099,8 @@ if(state.profile.onboarded){
   setTimeout(()=>showInteractivePing(),1400);
 }
 </script>
-<script src="./dailyfuel-v3.js?v=3.7.9"></script>
-<script src="./dailyfuel-universe.js?v=3.7.9"></script>
+<script src="./dailyfuel-v3.js?v=3.8.0"></script>
+<script src="./dailyfuel-universe.js?v=3.8.0"></script>
 <script>
 // Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
 (()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
