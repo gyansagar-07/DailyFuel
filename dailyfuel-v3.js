@@ -266,32 +266,55 @@ function selectedCoachGoal(){return state.coachProfile?.goal||'slim'}
   if(/meal|food|dinner|breakfast|lunch/.test(s))return 'Open Food → Suggested meals to review the five meal periods. If they do not suit your ingredients, choose “something else” and search or log your own meal. Your current food log is about '+Math.round(kcal)+' kcal.';
   if(/walk|activity|workout|exercise|burn/.test(s))return 'Open Activity to review your walking session, logged workouts and estimated active calories. Choose a comfortable activity; do not exercise to compensate for eating.';
   if(/progress|weight|lost/.test(s))return 'Open Progress to review your weight history over several weeks. Daily weight changes can reflect fluids, food and digestion.';
-  if(/protein/.test(s))return 'Your food log currently contains about '+Math.round(protein)+' g protein today. Include protein sources that fit your food preferences and personal target.';
+  if(/protein/.test(s))return 'Your food log currently contains about '+Math.round(protein)+' g protein today. Your saved daily protein target is '+(state.proteinGoal||'not set')+' g.';\n  if(/fibre|fiber/.test(s))return 'Your daily fibre target is '+(state.fiberGoal||'not set')+' g. Include pulses, vegetables, fruit and whole grains, and increase fibre gradually with adequate fluids.';\n  if(/carb/.test(s))return 'Your daily carbohydrate target is '+(state.carbsGoal||'not set')+' g, calculated from your energy target after protein and fat.';\n  if(/fat/.test(s))return 'Your daily fat target is '+(state.fatGoal||'not set')+' g. Prefer unsaturated fat sources most often.';
   return 'I can help with your '+goal+' goal. Your log currently shows about '+Math.round(kcal)+' kcal and '+Math.round(protein)+' g protein. Ask about calories, meals, protein, activity or progress. Open-ended AI coaching needs a secure hosted AI connection, which is not connected in this release.';
  }
  function assess(){
   const age=+$('dfAge').value,sex=$('dfSex').value,h=+$('dfHeight').value,w=+$('dfWeight').value,t=+$('dfTarget').value,weeks=+$('dfWeeks').value,act=+$('dfActivity').value,goal=selectedCoachGoal();
-  if(!age||!sex||h<120||w<25||t<25||weeks<1)return toast('Enter valid age, sex, height, current weight, target weight and timeline.');
+  if(!age||!sex||h<120||h>230||w<25||w>350||t<25||t>350||weeks<1||weeks>520)return toast('Enter valid age, sex, height, weights and timeline.');
+  if(!Number.isFinite(act)||act<1.2||act>1.9)return toast('Choose a valid activity level.');
   if((goal==='slim'&&t>=w)||(goal==='bulk'&&t<=w))return toast(goal==='slim'?'For Slim, target weight should be below current weight.':'For Bulk, target weight should be above current weight.');
-  state.coachProfile={...state.coachProfile,goal,age,sex,height:h,weight:w,targetKg:t,weeks,activity:act,diet:$('dfDiet').value};save();
+  state.coachProfile={...state.coachProfile,goal,age,sex,height:h,weight:w,targetKg:t,weeks,activity:act,diet:$('dfDiet').value};
   const bmi=w/((h/100)**2),tbmi=t/((h/100)**2),delta=Math.abs(w-t),rate=delta/weeks,pct=rate/w*100;
-  const bmrM=10*w+6.25*h-5*age+5,bmrF=10*w+6.25*h-5*age-161,bmr=sex==='male'?bmrM:sex==='female'?bmrF:(bmrM+bmrF)/2,tdee=bmr*act;
-  const safeWeeks=goal==='maintain'?0:Math.ceil(delta/(w*.005)),requestedDef=goal==='slim'?delta*7700/(weeks*7):0;
-  const targetKcal=Math.round(goal==='slim'?tdee-Math.min(500,tdee*.2):goal==='bulk'?tdee+Math.min(250,tdee*.1):tdee);
+  // Mifflin–St Jeor resting energy estimate; unknown sex is shown as a range midpoint.
+  const bmrMale=10*w+6.25*h-5*age+5,bmrFemale=10*w+6.25*h-5*age-161;
+  const bmr=sex==='male'?bmrMale:sex==='female'?bmrFemale:(bmrMale+bmrFemale)/2;
+  const tdee=bmr*act;
+  const deficit=goal==='slim'?Math.min(500,tdee*.20):0;
+  const surplus=goal==='bulk'?Math.min(250,tdee*.10):0;
+  const targetKcal=Math.round(goal==='slim'?tdee-deficit:goal==='bulk'?tdee+surplus:tdee);
+  // Protein uses a goal/adjusted reference weight for Slim, current weight for other goals.
+  const proteinReference=goal==='slim'?Math.min(w,Math.max(t,18.5*(h/100)**2)):w;
+  const proteinPerKg=goal==='slim'?1.4:goal==='bulk'?1.6:1.2;
+  const proteinG=Math.round(proteinReference*proteinPerKg);
+  // Fat is set to 28% of energy; carbohydrate fills the remaining energy.
+  const fatG=Math.round(targetKcal*.28/9);
+  const carbsG=Math.max(0,Math.round((targetKcal-proteinG*4-fatG*9)/4));
+  const fiberG=Math.max(25,Math.round(targetKcal/1000*14));
   const warnings=[];
-  if(age<18)warnings.push('You are under 18. Do not use an automated calorie prescription; seek individualized clinical guidance.');
-  if(goal==='slim'&&tbmi<18.5)warnings.push('Your requested Slim target would put estimated BMI below 18.5. The coach will not recommend weight loss to that target.');
+  if(age<18)warnings.push('You are under 18. This adult energy equation is not appropriate for an automated calorie prescription; seek paediatric or registered dietitian guidance.');
+  if(age>=65)warnings.push('Older adults may need different protein and nutrition considerations. Review these estimates with a qualified clinician or dietitian.');
+  if(goal==='slim'&&tbmi<18.5)warnings.push('Your requested Slim target would put estimated BMI below 18.5. The Coach will not recommend weight loss to that target.');
   if(goal==='bulk'&&tbmi>=30)warnings.push('Your requested Bulk target enters a high BMI range. Get individualized advice before pursuing weight gain.');
   if(goal==='slim'&&pct>1)warnings.push('Your requested pace is above 1% of current body weight per week and may be unsafe.');
-  else if(goal==='slim'&&pct>.5)warnings.push('Your requested pace is faster than the conservative planning rate of about 0.5% of current body weight per week.');
-  if(goal==='slim'&&requestedDef>750)warnings.push('Your requested timeline implies an estimated deficit above 750 kcal/day, which is aggressive.');
-  if(targetKcal<(sex==='female'?1200:1500))warnings.push('The estimated calorie target is low enough to require individualized clinical review.');
-  const blocked=age<18||(goal==='slim'&&tbmi<18.5)||targetKcal<(sex==='female'?1200:1500);
-  const goalText={slim:'gradual fat loss',maintain:'weight maintenance',bulk:'muscle and strength gain'}[goal],targetText=goal==='slim'?'Suggested moderate-deficit intake':goal==='bulk'?'Suggested modest-surplus intake':'Estimated maintenance intake';
-  const result='<div class="df-panel"><div class="df-kicker">YOUR '+goal.toUpperCase()+' ESTIMATES</div><div class="df-grid-3"><div class="df-stat"><b>'+bmi.toFixed(1)+'</b><small>Current BMI estimate</small></div><div class="df-stat"><b>'+Math.round(tdee)+'</b><small>Maintenance kcal/day</small></div><div class="df-stat"><b>'+Math.round(targetKcal)+'</b><small>'+targetText+'</small></div></div><p class="df-muted">Estimated BMR: '+Math.round(bmr)+' kcal/day using Mifflin–St Jeor. Actual energy needs vary.</p><div class="'+(warnings.length?'df-warning':'df-success')+'"><b>'+(warnings.length?'Safety review needed':'Initial goal check')+'</b><ul>'+(warnings.length?warnings:['No basic red flag detected by this screening. This does not guarantee the plan is suitable for every person.']).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="df-grid"><div class="df-stat"><b>'+goalText+'</b><small>Selected objective</small></div><div class="df-stat"><b>'+(goal==='maintain'?'Ongoing':safeWeeks+' weeks')+'</b><small>Indicative timeline</small></div></div><p class="df-muted">Goal targets are estimates, not guarantees. The Coach uses your selected objective to shape daily food and activity suggestions.</p>'+
-  (blocked?'<div class="df-warning"><b>No automatic calorie target will be applied.</b> Seek individualized guidance before pursuing this target.</div>':'<div class="df-actions"><button class="df-btn" id="dfApplyCoachPlan">Apply '+(goal==='slim'?'deficit':goal==='bulk'?'surplus':'maintenance')+' estimate</button></div>')+'</div>';
-  $('dfCoachResult').innerHTML=result;renderCoachActions();
-  if(!blocked)$('dfApplyCoachPlan').onclick=()=>{state.goal=targetKcal;state.proteinGoal=Math.round(w*(goal==='bulk'?1.6:goal==='slim'?1.5:1.2));state.fatGoal=Math.round(targetKcal*.28/9);state.carbsGoal=Math.max(0,Math.round((targetKcal-state.proteinGoal*4-state.fatGoal*9)/4));state.fiberGoal=Math.round(targetKcal/1000*14);save();fillSettings();render();toast('Your '+goal+' estimate was applied. Review it as your profile changes.')};
+  else if(goal==='slim'&&pct>.5)warnings.push('Your requested pace is faster than a conservative planning rate of about 0.5% of current body weight per week.');
+  const requestedDef=goal==='slim'?delta*7700/(weeks*7):0;
+  if(goal==='slim'&&requestedDef>750)warnings.push('Your requested timeline implies an estimated deficit above 750 kcal/day. Consider a longer timeline.');
+  const floorKcal=sex==='female'?1200:1500;
+  if(targetKcal<floorKcal)warnings.push('The estimated intake is below a conservative screening floor ('+floorKcal+' kcal/day). No automatic target will be applied; obtain individualized advice.');
+  const blocked=age<18||(goal==='slim'&&tbmi<18.5)||targetKcal<floorKcal;
+  const safeWeeks=goal==='maintain'?0:Math.ceil(delta/(w*.005));
+  const goalText={slim:'gradual fat loss',maintain:'weight maintenance',bulk:'muscle and strength gain'}[goal];
+  const macroCard=(name,grams,unit,explain)=>'<div class="df-stat df-macro-result"><b>'+grams+' g</b><small>'+name+' · '+unit+'</small><small>'+explain+'</small></div>';
+  const result='<div class="df-panel df-coach-results"><div class="df-kicker">YOUR '+goal.toUpperCase()+' ESTIMATES</div><h2>Your daily nutrition targets</h2><div class="df-grid-3"><div class="df-stat"><b>'+bmi.toFixed(1)+'</b><small>Current BMI estimate</small></div><div class="df-stat"><b>'+Math.round(tdee)+'</b><small>Maintenance kcal/day</small></div><div class="df-stat"><b>'+Math.round(targetKcal)+'</b><small>Goal intake kcal/day</small></div></div><p class="df-muted">Estimated BMR: '+Math.round(bmr)+' kcal/day using Mifflin–St Jeor. '+(sex==='unknown'?'Sex was not specified, so this is the midpoint of the male/female equation estimates. ':'')+'Actual energy needs vary.</p><h3>Macronutrient & fibre targets</h3><div class="df-grid-3">'+macroCard('Protein',proteinG,'g/day',proteinPerKg.toFixed(1)+' g/kg reference weight')+macroCard('Carbohydrates',carbsG,'g/day','Remaining energy after protein and fat')+macroCard('Fat',fatG,'g/day','28% of estimated daily energy')+macroCard('Fibre',fiberG,'g/day','14 g per 1,000 kcal; adult minimum 25 g used')+'</div><p class="df-muted">Protein is estimated from body weight and goal. Carbohydrates are calculated from remaining energy. Fibre is a dietary target, not an energy macro. Actual needs vary with age, health and training.</p><div class="'+(warnings.length?'df-warning':'df-success')+'"><b>'+(warnings.length?'Safety review needed':'Initial goal check')+'</b><ul>'+(warnings.length?warnings:['No basic red flag detected by this screening. This does not guarantee the plan is suitable for every person.']).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="df-grid"><div class="df-stat"><b>'+goalText+'</b><small>Selected objective</small></div><div class="df-stat"><b>'+(goal==='maintain'?'Ongoing':safeWeeks+' weeks')+'</b><small>Indicative timeline at ~0.5% body weight/week</small></div></div><p class="df-muted">These are estimates, not medical prescriptions or guaranteed outcomes. Reassess after several weeks using weight trend, energy, hunger and activity.</p>'+(blocked?'<div class="df-warning"><b>No automatic calorie or macro target will be applied.</b> Seek individualized guidance before pursuing this target.</div>':'<div class="df-actions"><button class="df-btn" id="dfApplyCoachPlan">Apply these nutrition targets</button></div>')+'</div>';
+  $('dfCoachResult').innerHTML=result;
+  renderCoachActions();
+  if(!blocked)$('dfApplyCoachPlan').onclick=()=>{
+    state.goal=targetKcal;state.proteinGoal=proteinG;state.carbsGoal=carbsG;state.fatGoal=fatG;state.fiberGoal=fiberG;
+    state.body={...state.body,heightCm:String(h),weightKg:String(w),targetKg:String(t),age,sex};
+    save();fillSettings();render();renderHome();
+    toast('Your '+goal+' calorie and nutrition targets are now active.');
+  };
   renderHome();
  }
  function renderWeight(){
