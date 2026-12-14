@@ -96,3 +96,20 @@ body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 .df-alternative-meals p{margin:0;color:var(--muted);font-size:13px}
 .df-alternative-meals button{color:#fff!important;background:var(--accent)!important}
 @media(max-width:520px){.df-alternative-meals{align-items:stretch}.df-alternative-meals button{width:100%}}
+
+/* v3.8.0 · Goal-based Fitness Coach */
+.df-goal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.df-goal-option{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:14px 12px;border:1px solid var(--line);border-radius:15px;background:var(--surface2);color:var(--ink);min-height:118px;transition:transform .16s,border-color .16s,background .16s}
+.df-goal-option>span{font-size:23px}.df-goal-option b{font-size:15px}.df-goal-option small{font-size:11px;color:var(--muted);line-height:1.35}
+.df-goal-option.selected{border:2px solid var(--accent);background:var(--pale);box-shadow:0 5px 16px rgba(23,61,50,.09);transform:translateY(-2px)}
+.df-coach-chat{display:flex;flex-direction:column;gap:9px;max-height:300px;overflow:auto;padding:12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}
+.df-coach-message{max-width:90%;padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.df-coach-message.coach{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
+.df-coach-message.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.df-coach-chat-form{display:flex;gap:8px;margin-top:10px;align-items:center}
+.df-coach-chat-form .df-field{flex:1;min-width:0;margin:0}
+.df-coach-prompts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.df-coach-prompts .df-chip{cursor:pointer}
+.df-coach-task{cursor:pointer}
+.df-coach-task input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+@media(max-width:520px){.df-goal-grid{grid-template-columns:1fr}.df-goal-option{min-height:0;display:grid;grid-template-columns:34px 1fr;align-items:center}.df-goal-option>span{grid-row:span 2}.df-goal-option small{grid-column:2}.tabs .tab{min-width:0;flex:1;font-size:9px}.tabs .tab .ico{padding:3px 7px}}
