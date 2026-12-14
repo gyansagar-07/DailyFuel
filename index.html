@@ -901,7 +901,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.8.0';
+const APP_VERSION='3.8.1';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -2099,8 +2099,8 @@ if(state.profile.onboarded){
   setTimeout(()=>showInteractivePing(),1400);
 }
 </script>
-<script src="./dailyfuel-v3.js?v=3.8.0"></script>
-<script src="./dailyfuel-universe.js?v=3.8.0"></script>
+<script src="./dailyfuel-v3.js?v=3.8.1"></script>
+<script src="./dailyfuel-universe.js?v=3.8.1"></script>
 <script>
 // Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
 (()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
