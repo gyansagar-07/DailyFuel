@@ -120,6 +120,6 @@ $('#coachChatForm')?.addEventListener('submit',e=>{
  else if(/walk|workout|activity|burn/.test(l))answer='Open Activity for your walking and workout log. The Coach daily mission is a checklist; use your activity records to track actual movement and calories.';
  const bot=document.createElement('div');bot.className='coach-msg bot';bot.textContent=answer;chat.appendChild(bot);chat.scrollTop=chat.scrollHeight;input.value='';
 });
-syncCoachFields();
 if(state.coachGoal==null){state.coachGoal='slim';}
+syncCoachFields();
 })();
