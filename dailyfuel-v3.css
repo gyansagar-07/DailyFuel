@@ -113,3 +113,12 @@ body.df-theme-midnight .df-success{background:#1f3928;color:#c7e9cd}
 .df-coach-task{cursor:pointer}
 .df-coach-task input{width:18px;height:18px;accent-color:var(--accent);flex:none}
 @media(max-width:520px){.df-goal-grid{grid-template-columns:1fr}.df-goal-option{min-height:0;display:grid;grid-template-columns:34px 1fr;align-items:center}.df-goal-option>span{grid-row:span 2}.df-goal-option small{grid-column:2}.tabs .tab{min-width:0;flex:1;font-size:9px}.tabs .tab .ico{padding:3px 7px}}
+
+/* v3.8.1 · readable personalised nutrition result cards */
+.df-coach-results h2{margin:8px 0 12px}
+.df-coach-results h3{margin:18px 0 9px;font-size:15px}
+.df-macro-result{min-width:0}
+.df-macro-result b{font-size:23px;color:var(--accent)}
+.df-macro-result small{display:block;line-height:1.4;margin-top:3px}
+.df-coach-results .df-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.df-coach-results .df-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
