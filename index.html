@@ -1232,7 +1232,7 @@ function calculateBodyPlan(){
     const maxHealthy=(24.9*hm*hm).toFixed(1);
 
     const bmr=(10*w)+(6.25*h)-(5*age)+(sex==='male'?5:-161);
-    const tdee=Math.round(bmr*1.375);
+    const tdee=Math.round(bmr*(Number(b.activityLevel)||1.375));
 
     $('#bmiVal').textContent=bmi.toFixed(1);
     $('#bmiCat').textContent=cat;
@@ -1328,7 +1328,8 @@ function bindBodyInputs(){
       targetKg:+$('#targetWeight').value||'',
       months:+$('#goalMonths').value||3,
       age:+$('#bodyAge').value||25,
-      sex:$('#bodySex').value
+      sex:$('#bodySex').value,
+      activityLevel:state.body.activityLevel||1.375
     };
     save();
     calculateBodyPlan();
