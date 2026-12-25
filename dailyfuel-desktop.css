@@ -1,0 +1,44 @@
+/* DailyFuel v3.10.0 — dedicated desktop workspace. Mobile keeps compact bottom navigation. */
+.df-experience-switcher{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:4px;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.df-experience-switcher a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap}
+.df-experience-switcher a.active{background:var(--accent);color:#fff}
+.df-suggested-meals-window{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 18px;margin:18px 0;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent2);border-radius:18px;box-shadow:var(--shadow)}
+.df-suggested-meals-copy{min-width:0}.df-suggested-meals-copy h2{font-size:18px;margin:3px 0}.df-suggested-meals-copy p{font-size:12px;color:var(--muted);margin:0;max-width:680px;line-height:1.5}
+.df-suggested-meals-action{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.df-meal-count{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}.df-suggested-meals-action button{white-space:nowrap}
+.df-weekly-momentum{margin:18px 0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.df-weekly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.df-weekly-head h2{font-size:18px;margin:4px 0}.df-weekly-head p{font-size:11px;color:var(--muted);margin:0}
+.df-weekly-stats{display:flex;gap:8px}.df-weekly-stats>div{min-width:76px;padding:9px 11px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;text-align:center}.df-weekly-stats b{display:block;font-size:19px}.df-weekly-stats small{font-size:9px;color:var(--muted)}
+.df-weekly-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;margin:16px 0 10px}.df-weekly-day{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--muted)}.df-weekly-bar{height:58px;width:min(100%,34px);display:flex;align-items:flex-end;background:var(--surface2);border-radius:9px;overflow:hidden}.df-weekly-bar i{display:block;width:100%;min-height:4px;background:var(--accent2);border-radius:8px}.df-weekly-day small{font-size:11px;font-weight:800;color:var(--accent)}
+.df-weekly-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10px;color:var(--muted)}.df-weekly-foot button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:850;cursor:pointer}
+@media(min-width:980px){
+ body{min-height:100vh;background:var(--bg)}
+ .app{max-width:none;width:auto;margin:0 0 0 252px;padding:0 34px 56px}
+ .top{position:sticky;top:0;z-index:30;margin:0 -34px 16px;padding:15px 34px;background:var(--bg);border-bottom:1px solid var(--line)}
+ .tabs{position:fixed;z-index:40;top:0;bottom:0;left:0;right:auto;width:232px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:7px;padding:104px 16px 24px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none}
+ .tabs:before{content:"DAILYFUEL";position:absolute;top:31px;left:25px;color:var(--ink);font-size:22px;font-weight:950;letter-spacing:-.06em}
+ .tab{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:13px;width:100%;min-width:0;padding:13px 14px;border-radius:13px;font-size:13px;text-align:left}
+ .tab .ico{font-size:19px;min-width:24px}.tab.active{background:var(--surface2);color:var(--accent)}
+ .view{max-width:1580px;margin:0 auto}.welcome h1{font-size:clamp(34px,3vw,48px)}
+ .dashboard{grid-template-columns:minmax(330px,.9fr) minmax(480px,1.1fr);gap:18px}.dashboard>.card{min-height:210px}
+ .section.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .df-suggested-meals-window{padding:20px 24px}
+ #foodView .timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #foodView .two{grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr)}
+ #activityView .activity-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settingsView .settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #coachView.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ #coachView>.df-hero{grid-column:1/-1}#coachView>.df-panel{margin:0}
+ #kitchenView.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ #kitchenView>.df-hero{grid-column:1/-1}#kitchenView>.df-panel{margin:0}
+ .df-weekly-momentum{padding:22px 24px}.df-weekly-bar{height:72px}
+}
+@media(min-width:1450px){.app{padding-left:46px;padding-right:46px}.top{margin-left:-46px;margin-right:-46px;padding-left:46px;padding-right:46px}.dashboard{grid-template-columns:minmax(360px,.85fr) minmax(560px,1.15fr)}}
+@media(max-width:640px){
+ .df-experience-switcher{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .df-experience-switcher a{padding:9px 8px;font-size:11px}
+ .df-suggested-meals-window{align-items:flex-start;flex-direction:column;padding:14px}
+ .df-suggested-meals-action{width:100%;justify-content:space-between}
+ .df-suggested-meals-action button{width:100%;white-space:normal}
+ .df-weekly-head{flex-direction:column}.df-weekly-stats{width:100%}.df-weekly-stats>div{flex:1}
+ .df-weekly-foot{align-items:flex-start;flex-direction:column}
+}
