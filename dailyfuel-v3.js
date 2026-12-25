@@ -189,6 +189,33 @@ function renderTheme(){
  document.documentElement.lang=pref().language;const cc=pref().customColors||{};if(cc.bg)document.body.style.setProperty('--bg',cc.bg);if(cc.surface)document.body.style.setProperty('--surface',cc.surface);if(cc.accent)document.body.style.setProperty('--accent',cc.accent);if($('dfCustomBg'))$('dfCustomBg').value=cc.bg||'#edf2ed';if($('dfCustomSurface'))$('dfCustomSurface').value=cc.surface||'#ffffff';if($('dfCustomAccent'))$('dfCustomAccent').value=cc.accent||'#245442';
  document.querySelectorAll('.tabs [data-tab]').forEach(b=>{const k={homeView:'home',foodView:'food',scannerView:'scanner',activityView:'activity',kitchenView:'kitchen',moreView:'more'}[b.dataset.tab];const label=b.querySelector('[data-i18n]');if(k&&label)label.textContent=tr(k)});
 }
+function renderWeeklyMomentum(){
+ const home=$('homeView');if(!home)return;
+ let card=$('dfWeeklyMomentum');
+ if(!card){
+  card=document.createElement('section');card.id='dfWeeklyMomentum';card.className='df-weekly-momentum';
+  const anchor=document.querySelector('.df-motivation-card')||home.querySelector('.dashboard');
+  if(!anchor)return;
+  anchor.insertAdjacentElement('afterend',card);
+ }
+ const today=new Date(day()+'T12:00:00'),dates=[];
+ for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);dates.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
+ const history=new Map((state.foodHistory||[]).map(x=>[x.date,x]));
+ const activities=state.activities||[];
+ const points=dates.map(date=>{
+  const old=history.get(date),logs=date===day()?(state.logs||[]):(old?.logs||[]);
+  const water=Number(date===day()?state.water:(old?.water||0));
+  const activity=activities.filter(x=>x.date===date);
+  const steps=Math.max(Number(state.phoneStepsByDate?.[date]||0),activity.reduce((n,x)=>n+(Number(x.steps)||0),0));
+  const active=logs.length>0||water>0||steps>0||activity.length>0;
+  const progress=Math.min(100,Math.max(logs.length?38:0,water/Math.max(1,Number(state.waterGoal)||2500)*100,steps/8000*100,activity.length?45:0));
+  return {date,label:new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'}),active,progress:Math.round(progress)};
+ });
+ const daysLogged=points.filter(x=>x.active).length;
+ let streak=0,start=points.length-1;if(!points[start].active)start--;
+ for(let i=start;i>=0&&points[i].active;i--)streak++;
+ card.innerHTML='<div class="df-weekly-head"><div><div class="df-kicker">YOUR WEEK AT A GLANCE</div><h2>Consistency, not perfection.</h2><p>Small check-ins across food, water and movement add up.</p></div><div class="df-weekly-stats"><div><b>'+daysLogged+'/7</b><small>active days</small></div><div><b>'+streak+'</b><small>day streak</small></div></div></div><div class="df-weekly-bars">'+points.map(x=>'<div class="df-weekly-day" title="'+x.date+' · '+(x.active?'Activity logged':'No entry yet')+'"><div class="df-weekly-bar"><i style="height:'+Math.max(8,x.progress)+'%"></i></div><span>'+x.label+'</span><small>'+(x.active?'✓':'·')+'</small></div>').join('')+'</div><div class="df-weekly-foot"><span>Missed days are just information—not failure.</span><button type="button" data-v3-go="activityView">View progress →</button></div>';
+}
 function renderHome(){
  const steps=Number(state.phoneStepsByDate?.[todayKey()]||0),water=Number(state.water||0),waterGoal=Math.max(1,Number(state.waterGoal)||2500);
  const logs=state.logs||[],protein=logs.reduce((n,x)=>n+(Number(x.p)||0)*(Number(x.qty)||1),0),proteinGoal=Math.max(1,Number(state.proteinGoal)||120);
@@ -214,6 +241,7 @@ function renderHome(){
 
  if($('dfMotivationScore'))$('dfMotivationScore').textContent=score;if($('dfMotivationBar'))$('dfMotivationBar').style.width=score+'%';
  if($('dfMotivationNote'))$('dfMotivationNote').textContent=score>=80?'Strong momentum today. Keep the pace comfortable.':score>=50?'You are building momentum. One more small habit helps.':'Start with one glass of water, a protein-rich meal or a short walk.';
+ renderWeeklyMomentum();
 }
 function addIngredients(text){
  text.split(/[,;\n]|\band\b|\bplus\b/gi).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).forEach(x=>{if(!pantry().includes(x))pantry().push(x)});
