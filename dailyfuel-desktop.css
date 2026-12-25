@@ -1,4 +1,4 @@
-/* DailyFuel v3.10.0 — dedicated desktop workspace. Mobile keeps compact bottom navigation. */
+/* DailyFuel v3.10.1 — dedicated desktop workspace. Mobile keeps compact bottom navigation. */
 .df-experience-switcher{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:4px;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
 .df-experience-switcher a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:800;white-space:nowrap}
 .df-experience-switcher a.active{background:var(--accent);color:#fff}
