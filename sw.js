@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dailyfuel-v3-10-0';
-const APP_SHELL = ['./','./index.html','./manifest.json','./version.json','./icons/dailyfuel.svg','./dailyfuel-v3.css','./dailyfuel-desktop.css','./dailyfuel-v3.js','./dailyfuel-universe.css','./dailyfuel-universe.js','./family.html','./family.css','./family.js'];
+const CACHE_NAME = 'dailyfuel-v3-10-1';
+const APP_SHELL = ['./','./index.html','./manifest.json','./version.json','./icons/dailyfuel.svg','./dailyfuel-v3.css','./dailyfuel-desktop.css','./dailyfuel-v3.js','./family.html','./family.css','./family.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.all(APP_SHELL.map(async path=>{const request=new Request(path,{cache:'reload'});const response=await fetch(request);if(!response.ok)throw new Error('Failed to cache '+path);await cache.put(path,response)}))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('dailyfuel-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
