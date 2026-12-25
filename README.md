@@ -1,4 +1,4 @@
-# DailyFuel v3.10.0
+# DailyFuel v3.10.1
 
 DailyFuel is a nutrition, food, hydration, activity and wellbeing web app with a phone-first experience and a separate desktop workspace. The phone layout keeps compact bottom navigation; desktop uses a left navigation rail, wider multi-column workspaces and larger data cards. Both layouts use the same browser-local profile and tracking data on that device.
 
@@ -38,4 +38,4 @@ Open the HTTPS GitHub Pages site in a supported browser and choose **Install app
 - Added a Home Suggested Meals shortcut to Food without duplicating the five-meal plan.
 - Added a seven-day consistency summary based on recorded meals, water and activity.
 - Removed a redundant Coach script that created a duplicate Coach screen.
-- Removed the theme picker UI in line with the no-theme preference.
+- Removed the theme system from the app UI in line with the no-theme preference.
