@@ -291,8 +291,9 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 #dfAccountMenu button:active,#dfAccountMenu button:focus{background:var(--surface2)}#dfAccountMenu .df-account-note{padding:8px 10px 10px;color:var(--muted);font-size:11px;line-height:1.45}.top{position:relative;z-index:20}
 @media(max-width:600px){.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))}.tabs .tab{min-width:0;font-size:11px}.tabs .tab .ico{font-size:20px}}
 </style>
-<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.8.1">
-<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.8.0">
+<link rel="stylesheet" href="./dailyfuel-v3.css?v=3.10.0">
+<link rel="stylesheet" href="./dailyfuel-universe.css?v=3.10.0">
+<link rel="stylesheet" href="./dailyfuel-desktop.css?v=3.10.0">
 </head>
 <body>
 
@@ -351,16 +352,10 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
           <small id="headerUsername">@dailyfuel</small>
         </span>
       </button>
-        <div class="df-theme-menu-wrap">
-    <button type="button" id="dfThemeMenuButton" class="df-theme-menu-trigger" aria-label="Change theme" aria-expanded="false" aria-controls="dfThemeMenu" title="Change theme">🌗</button>
-    <div id="dfThemeMenu" class="df-theme-menu" hidden>
-      <div class="df-theme-menu-heading"><b>Choose your universe</b><small>Changes the look and daily theme content.</small></div>
-      <div id="dfThemeGrid" class="df-theme-grid"></div>
-    </div>
-  </div>
-      <button type="button" class="secondary" id="topInstallBtn" style="padding:6px 10px;font-size:11px" title="Install Web App or Build APK">📲</button>
+        <button type="button" class="secondary" id="topInstallBtn" style="padding:6px 10px;font-size:11px" title="Install Web App or Build APK">📲</button>
     </div>
   </header>
+  <nav class="df-experience-switcher" aria-label="Choose DailyFuel experience"><a class="active" href="./index.html" aria-current="page">✦ DailyFuel</a><a href="./family.html?preview=1">⌂ Family Portal</a></nav>
 
 
 
@@ -446,6 +441,18 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
         </div>
       </div>
     </div>
+
+    <section class="df-suggested-meals-window" aria-labelledby="dfSuggestedMealsTitle">
+      <div class="df-suggested-meals-copy">
+        <span class="df-kicker">YOUR NEXT STEP</span>
+        <h2 id="dfSuggestedMealsTitle">Suggested meals</h2>
+        <p>Your five-meal plan, portions, ingredients and alternatives are waiting in Food. Review it and log only what you actually eat.</p>
+      </div>
+      <div class="df-suggested-meals-action">
+        <span class="df-meal-count">5 meal periods · Personalised portions</span>
+        <button type="button" class="primary" data-go="foodView">Open Food · Suggested Meals →</button>
+      </div>
+    </section>
 
     <!-- CALORIE CHALLENGE BAR -->
     <div class="section">
@@ -759,8 +766,6 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
       <p>Update your photo, username, and nickname, customize nutrition targets, or install DailyFuel as a standalone web app / Android APK.</p>
     </div>
 
-    <div class="notice" style="margin-bottom:14px">Change your DailyFuel universe anytime from the theme selector at the top of the app.</div>
-
     <!-- ALERTS LIVE IN SETTINGS, NOT HOME -->
     <!-- INTERACTIVE CONVERSATIONAL ALERTS & CALENDAR ALARMS -->
     <div class="alert-card">
@@ -845,7 +850,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
     <div class="card" style="margin-top:14px" id="updateSectionCard">
       <div class="eyebrow">WEB APP · CHROME HOME SCREEN · ANDROID APK</div>
       <h2 style="font-size:18px;margin:4px 0">Install Web App, Download Bundle &amp; Android APK</h2>
-      <p class="muted">Current local version: <strong id="appVersionBadge">DailyFuel v3.7.5</strong> · Status: <strong id="hostModeBadge">Checking...</strong></p>
+      <p class="muted">Current local version: <strong id="appVersionBadge">DailyFuel v3.10.0</strong> · Status: <strong id="hostModeBadge">Checking...</strong></p>
 
       <div class="app-card-grid">
         <div class="app-box">
@@ -860,7 +865,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 
         <div class="app-box" id="updateBox">
           <h3>🔄 Update DailyFuel</h3>
-          <p id="updateStatus">Installed: <b>v3.8.0</b>. Check for updates without losing your saved data.</p>
+          <p id="updateStatus">Installed: <b>v3.10.0</b>. Check for updates without losing your saved data.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             <button type="button" class="primary" id="checkUpdateBtn">Check &amp; Update Now</button>
           </div>
@@ -910,7 +915,7 @@ body.df-universe-tfi,body.df-universe-avengers,body.df-universe-hollywood{--mute
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION='3.9.0';
+const APP_VERSION='3.10.0';
 const $=s=>document.querySelector(s);
 const todayKey=()=>new Date().toISOString().slice(0,10);
 
@@ -2114,14 +2119,14 @@ if(state.profile.onboarded){
   setTimeout(()=>showInteractivePing(),1400);
 }
 </script>
-<script src="./dailyfuel-v3.js?v=3.8.1"></script>
-<script src="./dailyfuel-universe.js?v=3.8.1"></script>
+<script src="./dailyfuel-v3.js?v=3.10.0"></script>
+<script src="./dailyfuel-universe.js?v=3.10.0"></script>
 <script>
 // Final layout safeguard: keep the alerts panel out of Home even if an earlier enhancement fails.
 (()=>{const panel=document.querySelector('#homeView .alert-card');const settings=document.querySelector('#settingsView');if(panel&&settings){panel.classList.add('df-settings-alerts');settings.appendChild(panel);}})();
 </script>
 
 
-<script src="./dailyfuel-coach.js?v=3.9.0"></script>
+<!-- Coach is created by dailyfuel-v3.js; former standalone script duplicated the Coach view. -->
 </body>
 </html>
